@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<title>내 HTML 뷰어</title>
+<meta name="description" content="오프라인 HTML 문서를 이 기기에만 저장해 여는 개인 뷰어. 서버 전송 0.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-180.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HTML 뷰어">
+<style>
+:root{
+  color-scheme: light dark;
+  --sans: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --bg: #edf0f5;
+  --surface: #ffffff;
+  --surface-2: #f4f6fa;
+  --surface-3: #e8ecf3;
+  --ink: #14263e;
+  --ink-2: #33445c;
+  --muted: #64748b;
+  --faint: #94a3b8;
+  --line: #e2e8f1;
+  --line-2: #edf1f7;
+  --line-strong: #cfd8e5;
+  --gold: #c9a227;
+  --gold-soft: #fbf4dc;
+  --gold-line: #ecdca6;
+  --gold-ink: #7a5f0b;
+  --danger: #c23b2e;
+  --danger-soft: #fdf0ee;
+  --danger-line: #f2c9c3;
+  --btn-bg: #14263e;
+  --btn-ink: #ffffff;
+  --chip-on-bg: #14263e;
+  --chip-on-ink: #ffffff;
+  --chip-on-cnt: #f3d98b;
+  --bar-bg: #14263e;
+  --shadow-sm: 0 1px 2px rgba(15,29,48,.05), 0 1px 1px rgba(15,29,48,.03);
+  --shadow-md: 0 2px 6px rgba(15,29,48,.05), 0 14px 30px -18px rgba(15,29,48,.28);
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg: #0b1220;
+    --surface: #121c2c;
+    --surface-2: #172437;
+    --surface-3: #1f3049;
+    --ink: #eaf0f8;
+    --ink-2: #c5d2e2;
+    --muted: #93a5bb;
+    --faint: #6a7f97;
+    --line: #223349;
+    --line-2: #1a293c;
+    --line-strong: #334964;
+    --gold: #e3bb4e;
+    --gold-soft: #2b2616;
+    --gold-line: #4a3f1c;
+    --gold-ink: #f0d078;
+    --danger: #ff7b6b;
+    --danger-soft: #2c1715;
+    --danger-line: #5e2d27;
+    --btn-bg: #e3bb4e;
+    --btn-ink: #1a1503;
+    --chip-on-bg: #e3bb4e;
+    --chip-on-ink: #1a1503;
+    --chip-on-cnt: #6b5210;
+    --bar-bg: #1c2e49;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+    --shadow-md: 0 10px 28px -14px rgba(0,0,0,.65);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%; background:var(--bg)}
+html,body{margin:0; padding:0}
+body{
+  min-height:100vh; min-height:100dvh;
+  font-family:var(--sans); color:var(--ink); font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-x:hidden;
+  background: radial-gradient(1100px 420px at 88% -8%, rgba(201,162,39,.13), transparent 62%), var(--bg);
+}
+body.viewer-open, body.modal-open{overflow:hidden}
+button{font-family:inherit; cursor:pointer; color:inherit; -webkit-tap-highlight-color:transparent}
+input,select,textarea{font-family:inherit; color:inherit}
+h1,h2,h3,p{margin:0}
+.safe-probe{position:fixed; left:0; top:0; width:0; height:0; visibility:hidden; pointer-events:none;
+  padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom);
+  padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);}
+
+/* ───────── App bar ───────── */
+.appbar{position:sticky; top:0; z-index:50; padding-top:env(safe-area-inset-top);
+  background:rgba(255,255,255,.86); -webkit-backdrop-filter:saturate(1.5) blur(16px); backdrop-filter:saturate(1.5) blur(16px);
+  border-bottom:1px solid var(--line);}
+@media (prefers-color-scheme: dark){ .appbar{background:rgba(13,22,36,.85);} }
+.appbar-in{max-width:1000px; margin:0 auto; padding:9px 16px; display:flex; align-items:center; gap:11px;}
+.brand-mark{width:40px; height:40px; flex:none; border-radius:11px; box-shadow:0 4px 12px -4px rgba(15,29,48,.55); display:block}
+.brand-text{min-width:0}
+.brand-text h1{margin:0; font-size:17px; font-weight:800; letter-spacing:-.02em; line-height:1.22; color:var(--ink);}
+.privacy{margin:3px 0 0; display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:var(--gold-ink);
+  background:var(--gold-soft); border:1px solid var(--gold-line); padding:2px 8px 2px 6px; border-radius:999px; white-space:nowrap; max-width:100%;}
+.privacy svg{width:12px; height:12px; flex:none}
+
+/* ───────── Layout ───────── */
+.main{max-width:1000px; margin:0 auto; padding:14px 16px calc(36px + env(safe-area-inset-bottom));}
+@media (max-width:520px){ .main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));} }
+
+/* ───────── Storage card ───────── */
+.storage-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:15px 16px 12px; box-shadow:var(--shadow-md);}
+.storage-head{display:flex; align-items:flex-start; justify-content:space-between; gap:4px 10px; flex-wrap:wrap;}
+.stat-label{display:block; font-size:10.5px; font-weight:800; letter-spacing:.16em; color:var(--gold-ink); margin-bottom:3px;}
+.stat-line{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;}
+.stat-count{font-size:22px; font-weight:800; letter-spacing:-.02em; color:var(--ink);}
+.stat-count em{font-style:normal; font-size:13px; font-weight:700; color:var(--muted); margin-left:2px;}
+.stat-size{font-size:13px; color:var(--muted);}
+.stat-size b{font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums;}
+.quota{font-size:11px; color:var(--faint); white-space:nowrap; margin-top:5px; font-variant-numeric:tabular-nums;}
+.size-bar{display:flex; gap:2px; height:8px; margin:11px 0 8px; border-radius:999px; overflow:hidden; background:var(--surface-3);}
+.size-seg{height:100%; border-radius:3px; min-width:2px; flex-shrink:1;}
+.size-seg:first-child{border-radius:999px 3px 3px 999px}
+.size-seg:last-child{border-radius:3px 999px 999px 3px}
+.size-seg:only-child{border-radius:999px}
+.storage-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:11.5px; color:var(--muted);}
+.storage-foot .bar-cap{display:inline-flex; align-items:center; gap:5px; min-width:0;}
+.link-danger{background:none; border:none; padding:4px 7px; font-size:12px; font-weight:700; color:var(--muted); border-radius:8px; white-space:nowrap;}
+.link-danger:not([disabled]):hover{color:var(--danger); background:var(--danger-soft);}
+.link-danger[disabled]{opacity:.38; cursor:default;}
+.delete-all-box{margin-top:10px; padding:10px 11px; border-radius:12px; background:var(--danger-soft); border:1px solid var(--danger-line);
+  font-size:12.5px; font-weight:600; color:var(--ink-2); display:flex; flex-wrap:wrap; align-items:center; gap:8px 8px;}
+.delete-all-box .msg{flex:1 1 170px; min-width:0; line-height:1.45;}
+.delete-all-box .msg b{color:var(--danger); font-weight:800;}
+
+/* ───────── Buttons ───────── */
+.btn{appearance:none; border:1px solid transparent; border-radius:12px; font-weight:700; font-size:13.5px; height:40px; padding:0 14px;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; user-select:none;
+  transition:transform .06s ease, background .15s, box-shadow .15s, border-color .15s;}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--btn-bg); color:var(--btn-ink); box-shadow:0 6px 14px -8px rgba(15,29,48,.55);}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-ghost{background:var(--surface); border-color:var(--line); color:var(--ink-2);}
+.btn-ghost:hover{border-color:var(--line-strong);}
+.btn-danger{background:var(--danger); color:#fff;}
+.btn-sm{height:32px; padding:0 11px; font-size:12.5px; border-radius:10px;}
+.btn[disabled]{opacity:.45; cursor:default;}
+
+/* ───────── Search & controls ───────── */
+.search-row{display:flex; gap:8px; margin-top:14px;}
+.search-wrap{position:relative; flex:1 1 auto; min-width:0;}
+.search-wrap > svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:17px; height:17px; color:var(--faint); pointer-events:none;}
+#searchInput{width:100%; height:44px; padding:0 38px 0 36px; border-radius:13px; border:1px solid var(--line); background:var(--surface);
+  font-size:16px; outline:none; box-shadow:var(--shadow-sm); transition:border-color .15s, box-shadow .15s;}
+#searchInput::placeholder{color:var(--faint);}
+#searchInput:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,.22);}
+#searchClear{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; border:none;
+  background:var(--surface-3); color:var(--muted); display:none; align-items:center; justify-content:center; padding:0;}
+.search-wrap.has-q #searchClear{display:inline-flex;}
+#searchClear svg{width:13px; height:13px;}
+#addBtn{height:44px; padding:0 15px; border-radius:13px; font-size:14px; flex:none;}
+#addBtn .plus{font-size:17px; font-weight:600; line-height:1; margin-top:-1px;}
+@media (min-width:640px){
+  #searchInput{font-size:14.5px;}
+  #addBtn{padding:0 18px;}
+}
+
+.chips{display:flex; gap:7px; margin-top:12px; padding:2px 2px 5px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; max-width:100%;}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none; display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 12px; border-radius:999px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font-size:13px; font-weight:700; white-space:nowrap;
+  transition:background .15s, border-color .15s, color .15s, box-shadow .15s;}
+.chip .cnt{font-size:11px; font-weight:800; color:var(--faint); font-variant-numeric:tabular-nums;}
+.chip .dot{width:8px; height:8px; border-radius:50%; flex:none;}
+.chip svg{width:13px; height:13px;}
+.chip.active{background:var(--chip-on-bg); border-color:var(--chip-on-bg); color:var(--chip-on-ink); box-shadow:0 5px 14px -7px rgba(15,29,48,.5);}
+.chip.active .cnt{color:var(--chip-on-cnt);}
+.chip.chip-add{border-style:dashed; color:var(--muted); background:transparent;}
+.chip.chip-add:hover{color:var(--gold-ink); border-color:var(--gold); background:var(--gold-soft);}
+
+.toolbar{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:3px;}
+#selectModeBtn{height:34px; padding:0 11px; border-radius:10px; border:1px solid var(--line); background:var(--surface);
+  font-size:12.5px; font-weight:700; color:var(--ink-2); display:inline-flex; align-items:center; gap:5px; flex:none;}
+#selectModeBtn svg{width:14px; height:14px;}
+#selectModeBtn[aria-pressed="true"]{background:var(--gold-soft); border-color:var(--gold); color:var(--gold-ink);}
+.toolbar-right{display:flex; align-items:center; gap:6px; min-width:0;}
+.sort-wrap{position:relative; display:inline-flex; align-items:center; min-width:0;}
+.sort-wrap .sort-ic{position:absolute; left:8px; color:var(--muted); pointer-events:none; width:13px; height:13px;}
+#sortSelect{appearance:none; -webkit-appearance:none; height:34px; border-radius:10px; border:1px solid var(--line); background:var(--surface);
+  padding:0 24px 0 25px; font-size:12.5px; font-weight:700; color:var(--ink-2); max-width:100%;}
+.sort-wrap:after{content:''; position:absolute; right:9px; top:50%; width:6px; height:6px; border-right:1.6px solid var(--muted); border-bottom:1.6px solid var(--muted);
+  transform:translateY(-70%) rotate(45deg); pointer-events:none;}
+.view-toggle{display:inline-flex; border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:2px; height:34px; flex:none;}
+.view-toggle button{border:none; background:transparent; width:32px; border-radius:8px; color:var(--faint); display:inline-flex; align-items:center; justify-content:center; padding:0;}
+.view-toggle button svg{width:16px; height:16px;}
+.view-toggle button[aria-pressed="true"]{background:var(--surface-3); color:var(--ink);}
+
+/* ───────── Library ───────── */
+.library{display:grid; gap:11px; margin-top:12px;}
+.library.grid{grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));}
+.library.list{display:flex; flex-direction:column; gap:8px;}
+.doc-card{position:relative; display:flex; flex-direction:column; gap:6px; min-width:0; background:var(--surface); border:1px solid var(--line);
+  border-radius:16px; padding:12px 14px 11px; box-shadow:var(--shadow-sm); transition:border-color .15s, box-shadow .15s, transform .15s; cursor:pointer; outline:none;}
+.doc-card:focus-visible{box-shadow:0 0 0 3px rgba(201,162,39,.4);}
+@media (hover:hover){
+  .doc-card:hover{border-color:var(--line-strong); box-shadow:var(--shadow-md); transform:translateY(-1px);}
+}
+.doc-card.selected{border-color:var(--gold); background:linear-gradient(180deg, var(--gold-soft), var(--surface) 78%);}
+.doc-top{display:flex; align-items:center; gap:6px; min-width:0; min-height:28px;}
+.folder-tag{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:var(--muted); background:var(--surface-2);
+  border:1px solid var(--line-2); padding:2px 8px 2px 6px; border-radius:999px; max-width:72%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.folder-tag .dot{width:7px; height:7px; border-radius:50%; flex:none; background:var(--fc, var(--faint));}
+.folder-tag.unfiled{color:var(--faint);}
+.sel-box{width:26px; height:26px; flex:none; border-radius:50%; border:1.6px solid var(--line-strong); background:var(--surface);
+  display:none; align-items:center; justify-content:center; color:transparent; padding:0;}
+body.select-mode .sel-box{display:inline-flex;}
+.sel-box svg{width:15px; height:15px;}
+.doc-card.selected .sel-box{background:var(--btn-bg); border-color:var(--btn-bg); color:var(--btn-ink);}
+.star-btn{width:30px; height:30px; border-radius:50%; border:none; background:transparent; color:var(--faint); display:inline-flex;
+  align-items:center; justify-content:center; margin:-2px -5px -2px auto; flex:none; padding:0;}
+.star-btn svg{width:19px; height:19px;}
+.star-btn:hover{background:var(--surface-2); color:var(--gold);}
+.star-btn[aria-pressed="true"]{color:var(--gold);}
+.doc-main{min-width:0; display:flex; flex-direction:column; gap:3px;}
+.doc-title{margin:0; font-size:15.5px; font-weight:800; line-height:1.32; letter-spacing:-.015em; color:var(--ink);
+  overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:keep-all; overflow-wrap:anywhere;}
+.doc-tags{display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;}
+.ver-badge{display:inline-flex; align-items:center; font-size:11px; font-weight:800; color:var(--gold-ink); background:var(--gold-soft);
+  border:1px solid var(--gold-line); border-radius:6px; padding:1px 6px; white-space:nowrap; flex:none;}
+.doc-memo{font-size:12.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:1 1 40px;}
+.doc-meta{display:flex; flex-wrap:wrap; gap:1px 8px; font-size:11.5px; color:var(--faint); font-variant-numeric:tabular-nums;}
+.doc-meta .sz{color:var(--muted); font-weight:800;}
+.doc-actions{display:flex; align-items:center; gap:3px; margin-top:1px;}
+.open-btn{height:34px; padding:0 15px; border-radius:10px; font-size:13px; font-weight:800; background:var(--btn-bg); color:var(--btn-ink); border:none;
+  display:inline-flex; align-items:center; justify-content:center; flex:none;}
+.open-btn:hover{filter:brightness(1.06);}
+.doc-actions .spacer{flex:1;}
+.icon-btn{width:34px; height:34px; border-radius:10px; border:none; background:transparent; color:var(--muted); display:inline-flex;
+  align-items:center; justify-content:center; flex:none; padding:0;}
+.icon-btn svg{width:18px; height:18px;}
+.icon-btn:hover{background:var(--surface-2); color:var(--ink);}
+.icon-btn.danger:hover{background:var(--danger-soft); color:var(--danger);}
+.inline-confirm{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:2px; padding:8px 9px; border-radius:11px;
+  background:var(--danger-soft); border:1px solid var(--danger-line); font-size:12.5px; font-weight:700; color:var(--ink-2);}
+.inline-confirm span{flex:1 1 auto; min-width:0;}
+.inline-confirm .no, .inline-confirm .yes{height:30px; padding:0 12px; border-radius:8px; font-weight:700; font-size:12.5px; flex:none;}
+.inline-confirm .no{border:1px solid var(--line); background:var(--surface); color:var(--ink-2);}
+.inline-confirm .yes{border:none; background:var(--danger); color:#fff;}
+
+/* list view */
+.library.list .doc-card{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"top actions" "main actions" "meta actions" "conf conf";
+  column-gap:10px; row-gap:1px; align-items:center; padding:9px 12px; border-radius:14px;}
+.library.list .doc-top{grid-area:top;}
+.library.list .doc-main{grid-area:main;}
+.library.list .doc-meta{grid-area:meta;}
+.library.list .doc-actions{grid-area:actions; margin:0;}
+.library.list .inline-confirm{grid-area:conf; margin-top:6px;}
+.library.list .doc-title{font-size:14.5px; -webkit-line-clamp:1;}
+.library.list .doc-actions .open-btn{height:32px; padding:0 11px;}
+.library.list .icon-btn{width:30px; height:30px;}
+.library.list .icon-btn svg{width:17px; height:17px;}
+
+/* ───────── Empty state & footer ───────── */
+.empty-state{margin-top:12px; padding:36px 20px 32px; text-align:center; background:var(--surface); border:1.5px dashed var(--line-strong); border-radius:18px;}
+.empty-state .art{width:58px; height:58px; margin:0 auto 12px; border-radius:16px; background:var(--surface-2); color:var(--faint);
+  display:flex; align-items:center; justify-content:center;}
+.empty-state .art svg{width:26px; height:26px;}
+.empty-state h3{margin:0 0 6px; font-size:16px; font-weight:800; letter-spacing:-.01em;}
+.empty-state p{margin:0 auto 16px; max-width:310px; font-size:12.5px; color:var(--muted); line-height:1.6;}
+.foot-note{margin:20px auto 0; max-width:540px; text-align:center; font-size:11px; color:var(--faint); line-height:1.65;}
+
+/* ───────── Bulk bar ───────── */
+.bulk-bar{position:fixed; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:calc(100% - 24px);
+  max-width:540px; z-index:600; display:flex; align-items:center; gap:5px; flex-wrap:wrap; background:var(--bar-bg); color:#f2f6fb;
+  border-radius:16px; padding:9px 10px; box-shadow:0 16px 40px -12px rgba(8,16,30,.6); border:1px solid rgba(255,255,255,.13); font-size:12.5px;}
+.bulk-bar .spacer{flex:1;}
+.bulk-count{font-weight:800; padding:0 4px; white-space:nowrap;}
+.bulk-msg{flex:1 1 auto; min-width:0; font-weight:700;}
+.bulk-btn{height:32px; padding:0 11px; border-radius:9px; border:none; background:rgba(255,255,255,.15); color:#fff; font-weight:700;
+  font-size:12.5px; font-family:inherit; white-space:nowrap; flex:none;}
+.bulk-btn.ghost{background:transparent; border:1px solid rgba(255,255,255,.24);}
+.bulk-btn.danger{background:#d9483c; color:#fff;}
+.bulk-btn[disabled]{opacity:.4; cursor:default;}
+
+/* ───────── Drop overlay ───────── */
+.drop-overlay{position:fixed; inset:0; z-index:900; background:rgba(11,18,32,.55); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; padding:24px;}
+.drop-box{border:2px dashed var(--gold); background:var(--surface); border-radius:20px; padding:28px 30px; text-align:center;
+  font-weight:800; font-size:15px; color:var(--ink); box-shadow:var(--shadow-md); max-width:320px;}
+.drop-box small{display:block; margin-top:6px; font-size:12px; font-weight:500; color:var(--muted);}
+
+/* ───────── Modal ───────── */
+.modal-root{position:fixed; inset:0; z-index:800; display:flex; align-items:center; justify-content:center; padding:16px;}
+.modal-backdrop{position:absolute; inset:0; background:rgba(8,15,28,.52); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);}
+.modal-card{position:relative; width:100%; max-width:460px; max-height:min(86dvh, 720px); overflow:auto; background:var(--surface); border:1px solid var(--line);
+  border-radius:20px; padding:15px 16px 15px; box-shadow:0 24px 60px -20px rgba(8,16,30,.6); animation:pop .16s ease-out; outline:none;}
+@keyframes pop{from{opacity:0; transform:translateY(8px) scale(.985)} to{opacity:1; transform:none}}
+.modal-head{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+.modal-head h2{margin:0; font-size:16.5px; font-weight:800; letter-spacing:-.015em; flex:1; min-width:0;}
+.modal-head .icon-btn{width:30px; height:30px; margin:-4px -4px -4px 0;}
+@media (max-width:520px){
+  .modal-root{align-items:flex-end; padding:0;}
+  .modal-card{max-width:none; border-radius:22px 22px 0 0; padding-bottom:calc(15px + env(safe-area-inset-bottom)); max-height:88dvh; animation:slideup .2s ease-out;}
+  @keyframes slideup{from{transform:translateY(26px); opacity:.55} to{transform:none; opacity:1}}
+}
+
+.form{display:flex; flex-direction:column; gap:10px;}
+.field{display:flex; flex-direction:column; gap:5px; min-width:0; flex:1;}
+.field > span{font-size:11.5px; font-weight:700; color:var(--muted);}
+.field > span em{font-style:normal; font-weight:500; color:var(--faint); margin-left:3px;}
+.field input, .field select, .field textarea, .folder-add input, .rename-input{width:100%; border:1px solid var(--line); background:var(--surface-2);
+  border-radius:11px; padding:9px 11px; font-size:16px; color:var(--ink); outline:none; min-height:42px;}
+.field textarea{resize:vertical; min-height:62px; line-height:1.45;}
+.field input:focus, .field select:focus, .field textarea:focus, .folder-add input:focus, .rename-input:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,.2); background:var(--surface);}
+.field-row{display:flex; gap:9px;}
+.field-row .field:first-child{flex:0 0 42%;}
+@media (min-width:640px){
+  .field input, .field select, .field textarea, .folder-add input, .rename-input{font-size:14px;}
+}
+.meta-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px 12px; padding:10px 12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line-2);}
+.meta-grid div{min-width:0; display:flex; flex-direction:column; gap:1px;}
+.meta-grid span{font-size:10.5px; font-weight:700; color:var(--faint); letter-spacing:.03em;}
+.meta-grid b{font-size:12px; font-weight:600; color:var(--ink-2); overflow-wrap:anywhere; font-variant-numeric:tabular-nums;}
+.meta-grid .wide{grid-column:1 / -1;}
+.modal-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:2px;}
+.modal-actions .btn{min-width:76px;}
+.form-err{margin:0; font-size:12px; font-weight:700; color:var(--danger);}
+.modal-note{margin:8px 0 0; font-size:11.5px; color:var(--faint); line-height:1.55;}
+
+/* duplicate modal */
+.dup-file{display:flex; align-items:center; gap:9px; padding:10px 11px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line-2); margin-bottom:9px;}
+.dup-file svg{width:22px; height:22px; flex:none; color:var(--muted);}
+.di-txt{display:flex; flex-direction:column; gap:1px; min-width:0;}
+.dup-file .fname{font-weight:800; font-size:13px; word-break:break-all; color:var(--ink);}
+.dup-file .s, .dup-item .s{font-size:11.5px; color:var(--muted); display:block;}
+.dup-choice-label{font-size:11.5px; font-weight:700; color:var(--muted); margin:0 0 5px;}
+.dup-list{display:flex; flex-direction:column; gap:6px; margin-bottom:12px;}
+.dup-item{display:flex; align-items:flex-start; gap:8px; padding:9px 10px; border:1px solid var(--line); border-radius:11px; cursor:pointer; background:var(--surface);}
+.dup-item input{margin:2px 0 0; width:16px; height:16px; accent-color:var(--gold); flex:none;}
+.dup-item .t{font-weight:700; font-size:13px; overflow-wrap:anywhere; display:block; color:var(--ink);}
+.dup-actions{display:flex; flex-direction:column; gap:7px;}
+.dup-actions .btn{width:100%; height:42px;}
+.dup-actions .row2{display:flex; gap:7px;}
+.dup-actions .row2 .btn{flex:1; min-width:0; padding:0 8px;}
+
+/* folder modal */
+.folder-add{display:flex; gap:7px; margin-bottom:8px;}
+.folder-add input{flex:1; min-width:0; min-height:38px;}
+.folder-add .btn{height:38px; flex:none;}
+.folder-list{display:flex; flex-direction:column; gap:6px; margin-top:6px;}
+.folder-row{display:flex; align-items:center; gap:7px; padding:8px 10px; border:1px solid var(--line-2); background:var(--surface-2); border-radius:12px; font-size:13px;}
+.folder-row .dot{width:10px; height:10px; border-radius:50%; flex:none;}
+.folder-row .folder-name{font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.folder-row .folder-count{font-size:11px; color:var(--faint); font-weight:700; flex:none;}
+.rename-form{display:flex; gap:6px; align-items:center; flex:1; min-width:0;}
+.rename-form .rename-input{flex:1; min-width:0; min-height:32px; padding:4px 8px; font-size:14px; border-radius:8px;}
+.mini-btn{height:28px; padding:0 8px; border-radius:8px; border:1px solid var(--line); background:var(--surface); font-size:11.5px; font-weight:700;
+  color:var(--ink-2); flex:none; white-space:nowrap;}
+.mini-btn:hover{border-color:var(--line-strong);}
+.mini-btn.danger{color:var(--danger);}
+.mini-btn.danger:hover{background:var(--danger-soft); border-color:var(--danger-line);}
+.folder-confirm{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 10px; border-radius:12px; background:var(--danger-soft);
+  border:1px solid var(--danger-line); font-size:12px; font-weight:700; color:var(--ink-2);}
+.folder-confirm .msg{flex:1 1 160px; min-width:0;}
+.folder-empty{padding:16px; text-align:center; font-size:12px; color:var(--faint); border:1px dashed var(--line); border-radius:12px;}
+
+/* move modal */
+.move-list{display:flex; flex-direction:column; gap:6px; margin-top:9px;}
+.move-target{display:flex; align-items:center; gap:8px; width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--line);
+  background:var(--surface-2); font-size:13.5px; font-weight:700; text-align:left; color:var(--ink);}
+.move-target:hover{border-color:var(--gold); background:var(--gold-soft);}
+.move-target .dot{width:10px; height:10px; border-radius:50%; flex:none; background:var(--faint);}
+.move-target .cnt{margin-left:auto; font-size:11px; color:var(--faint); font-weight:700;}
+
+/* ───────── Toast ───────── */
+.toast{position:fixed; left:50%; bottom:calc(78px + env(safe-area-inset-bottom)); transform:translate(-50%, 8px); z-index:950; background:#14263e; color:#fff;
+  font-size:12.5px; font-weight:700; padding:9px 15px; border-radius:999px; box-shadow:0 12px 30px -10px rgba(8,16,30,.55); opacity:0;
+  pointer-events:none; transition:opacity .18s, transform .18s; max-width:calc(100% - 32px); text-align:center;}
+.toast.show{opacity:1; transform:translate(-50%, 0);}
+body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
+
+/* ───────── Viewer ───────── */
+.viewer{position:fixed; inset:0; z-index:1000; background:#fff;}
+.viewer iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#fff;}
+.float-bar{position:absolute; left:0; top:0; z-index:10; display:flex; align-items:center; gap:1px; height:40px; padding:0 3px; border-radius:999px;
+  background:rgba(15,29,48,.84); border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 10px 26px -8px rgba(5,12,24,.6), inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter:saturate(1.5) blur(14px); backdrop-filter:saturate(1.5) blur(14px);
+  color:#f4f7fb; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; transition:box-shadow .15s;}
+.float-bar.dragging{cursor:grabbing; box-shadow:0 16px 36px -8px rgba(5,12,24,.75);}
+.pill-btn{appearance:none; border:none; background:transparent; color:inherit; height:34px; padding:0 10px; border-radius:999px; font-size:13px; font-weight:800;
+  letter-spacing:-.01em; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; font-family:inherit;}
+.pill-btn:hover{background:rgba(255,255,255,.14);}
+.pill-btn:active{background:rgba(255,255,255,.22);}
+.pill-sep{width:1px; height:16px; background:rgba(255,255,255,.22); flex:none;}
+.pill-btn.pill-icon{width:34px; padding:0; font-size:17px; font-weight:700; line-height:1;}
+
+.noscript{margin:20px; padding:14px; border-radius:12px; background:#fff7d6; border:1px solid #e8cf7a; font-size:13px; color:#5b4700;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="appbar-in">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="bmGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0e2036"/><stop offset="1" stop-color="#244b7a"/>
+          </linearGradient>
+        </defs>
+        <rect width="40" height="40" rx="11" fill="url(#bmGrad)"/>
+        <circle cx="30" cy="8" r="12" fill="#c9a227" opacity=".18"/>
+        <path d="M16.5 15.5l-4.3 4.5 4.3 4.5" fill="none" stroke="#f1d878" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M23.5 15.5l4.3 4.5-4.3 4.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M21.4 13.6l-2.8 12.8" fill="none" stroke="#c9a227" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>내 HTML 뷰어</h1>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+          서버 전송 0 · 이 기기 안에서만 저장
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="storage-card" id="storageCard" aria-label="서재 저장 현황">
+      <div class="storage-head">
+        <div>
+          <span class="stat-label">내 서재</span>
+          <div class="stat-line">
+            <span class="stat-count">문서 <b id="statCount">0</b><em>개</em></span>
+            <span class="stat-size">총 <b id="statSize">0 B</b></span>
+          </div>
+        </div>
+        <span class="quota" id="quotaText">이 기기에만 저장됨</span>
+      </div>
+      <div class="size-bar" id="sizeBar" role="img" aria-label="저장된 문서 없음"></div>
+      <div class="storage-foot">
+        <span class="bar-cap">문서별 용량 비율</span>
+        <button class="link-danger" id="deleteAllBtn" type="button" disabled>전체 삭제</button>
+      </div>
+      <div class="delete-all-box" id="deleteAllBox" hidden></div>
+    </section>
+
+    <section class="controls" aria-label="서재 도구">
+      <div class="search-row">
+        <div class="search-wrap" id="searchWrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="searchInput" type="search" placeholder="제목·파일명·메모 검색" autocomplete="off" enterkeyhint="search" aria-label="문서 검색">
+          <button id="searchClear" type="button" aria-label="검색어 지우기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <button class="btn btn-primary" id="addBtn" type="button"><span class="plus">+</span> 파일 추가</button>
+      </div>
+
+      <div class="chips" id="chipRow" role="tablist" aria-label="폴더 필터"></div>
+
+      <div class="toolbar">
+        <button id="selectModeBtn" type="button" aria-pressed="false">선택</button>
+        <div class="toolbar-right">
+          <label class="sort-wrap" title="정렬">
+            <svg class="sort-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M4 17l3 3 3-3"/><path d="M14 7h6"/><path d="M14 12h4"/><path d="M14 17h2"/></svg>
+            <select id="sortSelect" aria-label="정렬 방식">
+              <option value="recent-open">최근 본 순</option>
+              <option value="recent-updated">최근 수정·추가순</option>
+              <option value="name">이름순</option>
+              <option value="size">용량 큰 순</option>
+            </select>
+          </label>
+          <div class="view-toggle" id="viewToggle" role="group" aria-label="보기 방식">
+            <button type="button" data-view="grid" aria-pressed="true" aria-label="카드 보기" title="카드 보기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>
+            </button>
+            <button type="button" data-view="list" aria-pressed="false" aria-label="목록 보기" title="목록 보기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><circle cx="4.7" cy="6" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.7" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.7" cy="18" r="1.15" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="library" class="library grid" aria-live="polite" aria-label="문서 목록"></section>
+    <div id="emptyState" class="empty-state" hidden></div>
+
+    <footer class="foot-note">저장된 파일은 이 브라우저(이 기기)에만 남아요. 브라우저 데이터를 지우면 함께 사라지니 원본 파일을 따로 보관해 두세요.</footer>
+  </main>
+
+  <div id="bulkBar" class="bulk-bar" role="region" aria-label="선택한 문서 일괄 작업" hidden></div>
+  <div id="dropOverlay" class="drop-overlay" hidden>
+    <div class="drop-box">여기에 HTML 파일을 놓아 주세요<small>.html / .htm · 여러 개 한 번에 추가 가능</small></div>
+  </div>
+
+  <div id="modal" class="modal-root" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <div class="modal-head" id="modalHead">
+        <h2 id="modalTitle"></h2>
+        <button class="icon-btn" type="button" data-close-modal aria-label="닫기" title="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="viewer" class="viewer" hidden aria-hidden="true">
+    <iframe id="viewerFrame" title="문서 뷰어" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+    <div id="floatBar" class="float-bar" role="toolbar" aria-label="뷰어 도구">
+      <button id="pillBack" class="pill-btn" type="button">← 서재</button>
+      <span class="pill-sep" aria-hidden="true"></span>
+      <button id="pillReload" class="pill-btn pill-icon" type="button" aria-label="새로고침" title="새로고침">↻</button>
+    </div>
+  </div>
+
+  <input id="fileInput" type="file" accept=".html,.htm,text/html" multiple hidden>
+  <div id="safeProbe" class="safe-probe" aria-hidden="true"></div>
+  <noscript><div class="noscript">이 앱을 쓰려면 브라우저에서 JavaScript를 허용해 주세요.</div></noscript>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ════════════════════════ Constants & helpers ════════════════════════ */
+const DB_NAME = 'j-html-viewer';
+const DB_VER = 1;
+const LS_PREFS = 'jhv.prefs';
+const LS_PILL = 'jhv.floatBar';
+const PALETTE = ['#c9a227', '#2563eb', '#059669', '#7c3aed', '#e11d48', '#ea580c', '#0f766e', '#64748b'];
+const DEFAULT_FOLDERS = ['취미', '업무', '기타'];
+const SORT_VALUES = ['recent-open', 'recent-updated', 'name', 'size'];
+const MAX_FILE_BYTES = 80 * 1024 * 1024;
+
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+const svg = (w, body, extra) => '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + body + '</svg>';
+const ICONS = {
+  check: svg(18, '<path d="M5 12.6l4.2 4.2L19 7.2"/>', ' stroke-width="2.4"'),
+  star: svg(18, '<path d="M12 3.6l2.55 5.3 5.85.85-4.23 4.1 1 5.82L12 16.9l-5.17 2.77 1-5.82L3.6 9.75l5.85-.85z"/>', ' stroke-width="1.8"'),
+  starFill: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.55 5.3 5.85.85-4.23 4.1 1 5.82L12 16.9l-5.17 2.77 1-5.82L3.6 9.75l5.85-.85z"/></svg>',
+  pencil: svg(18, '<path d="M4 20l4.6-1L18.8 8.8a2.1 2.1 0 0 0-3-3L5.6 16 4 20z"/><path d="M13.8 7.8l2.5 2.5"/>'),
+  download: svg(18, '<path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>'),
+  trash: svg(18, '<path d="M4.5 7h15"/><path d="M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7l.9 12.1a1.6 1.6 0 0 0 1.6 1.4h6a1.6 1.6 0 0 0 1.6-1.4L17.5 7"/><path d="M10 11v6"/><path d="M14 11v6"/>', ' stroke-width="1.8"'),
+  search: svg(17, '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', ' stroke-width="2"'),
+  plus: svg(16, '<path d="M12 5v14"/><path d="M5 12h14"/>', ' stroke-width="2.4"'),
+  folder: svg(16, '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2v7.1a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+  select: svg(14, '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>'),
+  file: svg(22, '<path d="M7 3.5h6.5L18.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5v5h5"/>', ' stroke-width="1.8"')
+};
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function newId(){
+  try {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  } catch (e) {}
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+function fmtSize(n){
+  n = Number(n) || 0;
+  if (n < 1024) return Math.max(0, Math.round(n)) + ' B';
+  if (n < 1048576){
+    const k = n / 1024;
+    return (k >= 100 ? Math.round(k) : Math.round(k * 10) / 10) + ' KB';
+  }
+  if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
+  return (n / 1073741824).toFixed(1) + ' GB';
+}
+function fmtDate(ts){
+  if (!ts) return '';
+  const d = new Date(ts), now = new Date();
+  const md = (d.getMonth() + 1) + '.' + d.getDate();
+  return d.getFullYear() === now.getFullYear() ? md : String(d.getFullYear()).slice(2) + '.' + md;
+}
+function fmtDateTime(ts){
+  if (!ts) return '';
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+/* ════════════════════════ IndexedDB ════════════════════════ */
+let db = null;
+function idbOpen(){
+  return new Promise(function(resolve, reject){
+    const rq = indexedDB.open(DB_NAME, DB_VER);
+    rq.onupgradeneeded = function(){
+      const d = rq.result;
+      if (!d.objectStoreNames.contains('files')) d.createObjectStore('files', {keyPath: 'id'});
+      if (!d.objectStoreNames.contains('folders')) d.createObjectStore('folders', {keyPath: 'id'});
+      if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', {keyPath: 'k'});
+    };
+    rq.onsuccess = function(){ resolve(rq.result); };
+    rq.onerror = function(){ reject(rq.error); };
+  });
+}
+function idbGetAll(store){
+  return new Promise(function(res, rej){
+    const t = db.transaction(store, 'readonly');
+    const rq = t.objectStore(store).getAll();
+    rq.onsuccess = function(){ res(rq.result || []); };
+    rq.onerror = function(){ rej(rq.error); };
+  });
+}
+function idbGet(store, key){
+  return new Promise(function(res, rej){
+    const t = db.transaction(store, 'readonly');
+    const rq = t.objectStore(store).get(key);
+    rq.onsuccess = function(){ res(rq.result); };
+    rq.onerror = function(){ rej(rq.error); };
+  });
+}
+function idbPut(store, val){
+  return new Promise(function(res, rej){
+    const t = db.transaction(store, 'readwrite');
+    t.objectStore(store).put(val);
+    t.oncomplete = function(){ res(); };
+    t.onerror = function(){ rej(t.error); };
+    t.onabort = function(){ rej(t.error); };
+  });
+}
+function idbDel(store, key){
+  return new Promise(function(res, rej){
+    const t = db.transaction(store, 'readwrite');
+    t.objectStore(store).delete(key);
+    t.oncomplete = function(){ res(); };
+    t.onerror = function(){ rej(t.error); };
+    t.onabort = function(){ rej(t.error); };
+  });
+}
+function idbClear(store){
+  return new Promise(function(res, rej){
+    const t = db.transaction(store, 'readwrite');
+    t.objectStore(store).clear();
+    t.oncomplete = function(){ res(); };
+    t.onerror = function(){ rej(t.error); };
+    t.onabort = function(){ rej(t.error); };
+  });
+}
+
+/* ════════════════════════ App state ════════════════════════ */
+const state = {
+  files: [],
+  folders: [],
+  filter: {type: 'all', id: null},
+  query: '',
+  sort: 'recent-open',
+  view: 'grid',
+  selectMode: false,
+  selected: new Set(),
+  bulkConfirm: false,
+  confirmDeleteId: null,
+  deleteAllStep: 0,
+  dupCand: null,
+  dupMatches: [],
+  dupTargetId: null
+};
+const uploadQueue = [];
+let queueBusy = false;
+let editFileId = null;
+const folderUI = {editId: null, deleteId: null};
+let modalType = null;
+let lastFocus = null;
+
+/* ════════════════════════ DOM refs (set in init) ════════════════════════ */
+let el = {};
+
+/* ════════════════════════ Lookups ════════════════════════ */
+function folderById(id){ return id ? state.folders.find(function(f){ return f.id === id; }) || null : null; }
+function folderLabel(id){ const f = folderById(id); return f ? f.name : '미분류'; }
+function folderColor(id){ const f = folderById(id); return f ? f.color : '#94a3b8'; }
+function fileById(id){ return state.files.find(function(f){ return f.id === id; }) || null; }
+function pickColor(){
+  const used = new Set(state.folders.map(function(f){ return f.color; }));
+  for (let i = 0; i < PALETTE.length; i++) if (!used.has(PALETTE[i])) return PALETTE[i];
+  return PALETTE[state.folders.length % PALETTE.length];
+}
+
+/* ════════════════════════ Visibility / sorting ════════════════════════ */
+function visibleFiles(){
+  let list = state.files.slice();
+  const f = state.filter;
+  if (f.type === 'fav') list = list.filter(function(x){ return !!x.favorite; });
+  else if (f.type === 'unfiled') list = list.filter(function(x){ return !x.folderId; });
+  else if (f.type === 'folder') list = list.filter(function(x){ return x.folderId === f.id; });
+  const q = state.query.trim().toLowerCase();
+  if (q) list = list.filter(function(x){
+    return [x.title, x.filename, x.memo, x.version].some(function(s){ return String(s || '').toLowerCase().indexOf(q) !== -1; });
+  });
+  if (state.sort === 'recent-open'){
+    list.sort(function(a, b){
+      return (b.lastOpenedAt || 0) - (a.lastOpenedAt || 0) || (b.modifiedAt || 0) - (a.modifiedAt || 0) || (b.addedAt || 0) - (a.addedAt || 0);
+    });
+  } else if (state.sort === 'recent-updated'){
+    list.sort(function(a, b){
+      return Math.max(b.modifiedAt || 0, b.addedAt || 0) - Math.max(a.modifiedAt || 0, a.addedAt || 0) || (b.addedAt || 0) - (a.addedAt || 0);
+    });
+  } else if (state.sort === 'name'){
+    list.sort(function(a, b){ return String(a.title).localeCompare(String(b.title), 'ko'); });
+  } else if (state.sort === 'size'){
+    list.sort(function(a, b){ return (b.size || 0) - (a.size || 0); });
+  }
+  return list;
+}
+
+/* ════════════════════════ Toast ════════════════════════ */
+let toastTimer = null;
+function showToast(msg){
+  const t = el.toast;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+/* ════════════════════════ Rendering ════════════════════════ */
+function renderAll(){
+  renderStorage();
+  renderChips();
+  renderToolbar();
+  renderLibrary();
+  renderBulkBar();
+}
+
+function renderStorage(){
+  const files = state.files;
+  const count = files.length;
+  const total = files.reduce(function(s, f){ return s + (f.size || 0); }, 0);
+  el.statCount.textContent = String(count);
+  el.statSize.textContent = fmtSize(total);
+  const bar = el.sizeBar;
+  if (!count){
+    bar.innerHTML = '';
+    bar.setAttribute('aria-label', '저장된 문서 없음');
+  } else {
+    const sorted = files.slice().sort(function(a, b){ return (b.size || 0) - (a.size || 0); });
+    const top = sorted.slice(0, 7);
+    const rest = sorted.slice(7);
+    const segs = top.map(function(f){
+      const p = Math.max(0, (f.size / total) * 100);
+      return '<span class="size-seg" style="width:' + p.toFixed(2) + '%;background:' + folderColor(f.folderId) + '" title="' + esc(f.title + ' · ' + fmtSize(f.size)) + '"></span>';
+    });
+    if (rest.length){
+      const rs = rest.reduce(function(s, f){ return s + (f.size || 0); }, 0);
+      segs.push('<span class="size-seg" style="width:' + Math.max(0, (rs / total) * 100).toFixed(2) + '%;background:var(--faint)" title="기타 ' + rest.length + '개 · ' + fmtSize(rs) + '"></span>');
+    }
+    bar.innerHTML = segs.join('');
+    bar.setAttribute('aria-label', '문서 ' + count + '개 · 총 ' + fmtSize(total) + ' 용량 비율');
+  }
+  el.deleteAllBtn.disabled = count === 0;
+  renderDeleteAllBox();
+}
+
+function renderDeleteAllBox(){
+  const box = el.deleteAllBox;
+  const step = state.deleteAllStep;
+  if (!step || !state.files.length){
+    box.hidden = true;
+    box.innerHTML = '';
+    if (step && !state.files.length) state.deleteAllStep = 0;
+    return;
+  }
+  const n = state.files.length;
+  const total = state.files.reduce(function(s, f){ return s + (f.size || 0); }, 0);
+  box.hidden = false;
+  if (step === 1){
+    box.innerHTML = '<span class="msg">모든 문서 <b>' + n + '개 (' + fmtSize(total) + ')</b>를 삭제할까요? 폴더와 설정은 그대로 남아요.</span>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-dact="da-cancel">취소</button>' +
+      '<button class="btn btn-danger btn-sm" type="button" data-dact="da-continue">계속</button>';
+  } else {
+    box.innerHTML = '<span class="msg"><b>정말 삭제할까요?</b> 되돌릴 수 없어요.</span>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-dact="da-cancel">취소</button>' +
+      '<button class="btn btn-danger btn-sm" type="button" data-dact="da-confirm">전부 삭제</button>';
+  }
+}
+
+function filterKey(){ return state.filter.type === 'folder' ? 'folder:' + state.filter.id : state.filter.type; }
+function chipHTML(key, inner, cnt, active){
+  return '<button class="chip' + (active ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" data-filter="' + esc(key) + '">' + inner + '<span class="cnt">' + cnt + '</span></button>';
+}
+function renderChips(){
+  const all = state.files;
+  const fav = all.filter(function(f){ return f.favorite; }).length;
+  const unfiled = all.filter(function(f){ return !f.folderId; }).length;
+  const cur = filterKey();
+  let html = '';
+  html += chipHTML('all', '전체', all.length, cur === 'all');
+  html += chipHTML('fav', ICONS.star + '즐겨찾기', fav, cur === 'fav');
+  html += chipHTML('unfiled', '미분류', unfiled, cur === 'unfiled');
+  state.folders.forEach(function(f){
+    const n = all.filter(function(x){ return x.folderId === f.id; }).length;
+    html += chipHTML('folder:' + f.id, '<span class="dot" style="background:' + f.color + '"></span>' + esc(f.name), n, cur === 'folder:' + f.id);
+  });
+  html += '<button class="chip chip-add" id="addFolderBtn" type="button" aria-label="새 폴더 만들기 및 폴더 관리">＋ 폴더</button>';
+  el.chipRow.innerHTML = html;
+}
+
+function renderToolbar(){
+  el.sortSelect.value = state.sort;
+  $$('button', el.viewToggle).forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false');
+  });
+  el.selectModeBtn.setAttribute('aria-pressed', state.selectMode ? 'true' : 'false');
+  el.selectModeBtn.innerHTML = (state.selectMode ? ICONS.check : ICONS.select) + '<span>' + (state.selectMode ? '선택 중' : '선택') + '</span>';
+  document.body.classList.toggle('select-mode', state.selectMode);
+  el.library.className = 'library ' + state.view;
+}
+
+function cardHTML(f){
+  const folder = folderById(f.folderId);
+  const sel = state.selected.has(f.id);
+  const showConfirm = state.confirmDeleteId === f.id;
+  const meta = ['<span class="sz">' + fmtSize(f.size) + '</span>', '<span>추가 ' + fmtDate(f.addedAt) + '</span>'];
+  if (f.modifiedAt && f.addedAt && Math.floor(f.modifiedAt / 60000) !== Math.floor(f.addedAt / 60000)){
+    meta.push('<span>수정 ' + fmtDate(f.modifiedAt) + '</span>');
+  }
+  if (f.lastOpenedAt) meta.push('<span>열람 ' + fmtDate(f.lastOpenedAt) + '</span>');
+  const folderTag = folder
+    ? '<span class="folder-tag"><span class="dot" style="background:' + folder.color + '"></span>' + esc(folder.name) + '</span>'
+    : '<span class="folder-tag unfiled"><span class="dot"></span>미분류</span>';
+  const tags = (f.version || f.memo)
+    ? '<div class="doc-tags">' + (f.version ? '<span class="ver-badge">' + esc(f.version) + '</span>' : '') + (f.memo ? '<span class="doc-memo">' + esc(f.memo) + '</span>' : '') + '</div>'
+    : '';
+  return '<article class="doc-card' + (sel ? ' selected' : '') + '" data-id="' + esc(f.id) + '" tabindex="0" aria-label="' + esc(f.title) + '">' +
+    '<div class="doc-top">' +
+      '<button class="sel-box" type="button" data-act="select" aria-label="문서 선택" aria-pressed="' + (sel ? 'true' : 'false') + '">' + ICONS.check + '</button>' +
+      folderTag +
+      '<button class="star-btn" type="button" data-act="star" aria-label="즐겨찾기" aria-pressed="' + (f.favorite ? 'true' : 'false') + '">' + (f.favorite ? ICONS.starFill : ICONS.star) + '</button>' +
+    '</div>' +
+    '<div class="doc-main">' +
+      '<h3 class="doc-title">' + esc(f.title) + '</h3>' + tags +
+    '</div>' +
+    '<div class="doc-meta">' + meta.join('') + '</div>' +
+    '<div class="doc-actions">' +
+      '<button class="open-btn" type="button" data-act="open">열기</button>' +
+      '<span class="spacer"></span>' +
+      '<button class="icon-btn" type="button" data-act="edit" aria-label="이름·정보 수정" title="이름·정보 수정">' + ICONS.pencil + '</button>' +
+      '<button class="icon-btn" type="button" data-act="download" aria-label="원본 다운로드" title="원본 다운로드">' + ICONS.download + '</button>' +
+      '<button class="icon-btn danger" type="button" data-act="delete" aria-label="삭제" title="삭제">' + ICONS.trash + '</button>' +
+    '</div>' +
+    '<div class="inline-confirm"' + (showConfirm ? '' : ' hidden') + '>' +
+      '<span>이 문서를 삭제할까요?</span>' +
+      '<button class="no" type="button" data-act="cancel-delete">취소</button>' +
+      '<button class="yes" type="button" data-act="confirm-delete">삭제</button>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderLibrary(){
+  const lib = el.library, empty = el.emptyState;
+  lib.className = 'library ' + state.view;
+  const list = visibleFiles();
+  if (list.length){
+    empty.hidden = true;
+    lib.innerHTML = list.map(cardHTML).join('');
+    return;
+  }
+  lib.innerHTML = '';
+  empty.hidden = false;
+  if (!state.files.length){
+    empty.innerHTML =
+      '<div class="art">' + ICONS.file + '</div>' +
+      '<h3>아직 담은 문서가 없어요</h3>' +
+      '<p>＋ 파일 추가로 오프라인 HTML 문서를 담아 두면 이곳에서 바로 열 수 있어요. 파일은 이 기기 밖으로 나가지 않습니다.</p>' +
+      '<button class="btn btn-primary" type="button" data-eact="empty-add"><span class="plus">+</span> 파일 추가</button>';
+  } else if (state.query.trim()){
+    empty.innerHTML =
+      '<div class="art">' + ICONS.search + '</div>' +
+      '<h3>검색 결과가 없어요</h3>' +
+      '<p>다른 검색어를 입력하거나 필터를 바꿔 보세요.</p>' +
+      '<button class="btn btn-ghost" type="button" data-eact="reset-filter">전체 문서 보기</button>';
+  } else {
+    empty.innerHTML =
+      '<div class="art">' + ICONS.folder + '</div>' +
+      '<h3>조건에 맞는 문서가 없어요</h3>' +
+      '<p>다른 폴더를 고르거나, ＋ 파일 추가로 새 문서를 담아 보세요.</p>' +
+      '<button class="btn btn-ghost" type="button" data-eact="reset-filter">전체 문서 보기</button>';
+  }
+}
+
+function renderBulkBar(){
+  const bar = el.bulkBar;
+  const on = state.selectMode;
+  document.body.classList.toggle('select-mode', on);
+  document.body.classList.toggle('bulk-open', on);
+  bar.hidden = !on;
+  if (!on){ bar.innerHTML = ''; return; }
+  const n = state.selected.size;
+  const vis = visibleFiles();
+  const allSel = vis.length > 0 && vis.every(function(f){ return state.selected.has(f.id); });
+  if (state.bulkConfirm){
+    bar.innerHTML = '<span class="bulk-msg">선택한 ' + n + '개 문서를 삭제할까요?</span>' +
+      '<button class="bulk-btn ghost" type="button" data-bact="bulk-cancel">취소</button>' +
+      '<button class="bulk-btn danger" type="button" data-bact="bulk-confirm">삭제</button>';
+    return;
+  }
+  bar.innerHTML = '<span class="bulk-count">' + n + '개 선택</span>' +
+    '<button class="bulk-btn ghost" type="button" data-bact="select-all"' + (vis.length ? '' : ' disabled') + '>' + (allSel ? '전체 해제' : '전체 선택') + '</button>' +
+    '<span class="spacer"></span>' +
+    '<button class="bulk-btn" type="button" data-bact="bulk-move"' + (n ? '' : ' disabled') + '>폴더 이동</button>' +
+    '<button class="bulk-btn danger" type="button" data-bact="bulk-delete"' + (n ? '' : ' disabled') + '>삭제</button>' +
+    '<button class="bulk-btn ghost" type="button" data-bact="done">완료</button>';
+}
+
+/* ════════════════════════ Preferences ════════════════════════ */
+function savePrefs(){
+  try { localStorage.setItem(LS_PREFS, JSON.stringify({sort: state.sort, view: state.view})); } catch (e) {}
+}
+function loadPrefs(){
+  try {
+    const p = JSON.parse(localStorage.getItem(LS_PREFS) || 'null');
+    if (p){
+      if (SORT_VALUES.indexOf(p.sort) !== -1) state.sort = p.sort;
+      if (p.view === 'grid' || p.view === 'list') state.view = p.view;
+    }
+  } catch (e) {}
+}
+
+/* ════════════════════════ Modal core ════════════════════════ */
+function openModal(type, title, html){
+  lastFocus = document.activeElement;
+  modalType = type;
+  el.modalCard.dataset.modal = type;
+  el.modalTitle.textContent = title;
+  el.modalBody.innerHTML = html;
+  el.modal.hidden = false;
+  document.body.classList.add('modal-open');
+  try { el.modalCard.focus({preventScroll: true}); } catch (e) {}
+}
+function closeModal(){
+  if (el.modal.hidden) return;
+  el.modal.hidden = true;
+  el.modalBody.innerHTML = '';
+  el.modalCard.dataset.modal = '';
+  modalType = null;
+  document.body.classList.remove('modal-open');
+  if (lastFocus && lastFocus.isConnected){ try { lastFocus.focus({preventScroll: true}); } catch (e) {} }
+  lastFocus = null;
+}
+function requestCloseModal(){
+  if (modalType === 'duplicate'){ resolveDuplicate('skip'); return; }
+  closeModal();
+}
+
+/* ════════════════════════ Adding files / duplicates ════════════════════════ */
+function extractTitle(html, filename){
+  let t = '';
+  try {
+    const m = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html.slice(0, 300000));
+    if (m) t = m[1];
+  } catch (e) {}
+  if (t){
+    const ta = document.createElement('textarea');
+    ta.innerHTML = t;
+    t = ta.value;
+  }
+  if (!t){
+    try {
+      const doc = new DOMParser().parseFromString(html.slice(0, 300000), 'text/html');
+      t = doc.title || '';
+    } catch (e) {}
+  }
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!t) t = String(filename || '').replace(/\.[^.]+$/, '');
+  return t.slice(0, 120) || '제목 없는 문서';
+}
+
+async function handleFiles(fileList){
+  const arr = Array.from(fileList || []);
+  let accepted = 0;
+  for (let i = 0; i < arr.length; i++){
+    const f = arr[i];
+    if (!/\.(html?|xhtml)$/i.test(f.name || '')){
+      showToast('HTML 파일(.html/.htm)만 추가할 수 있어요 · ' + (f.name || '파일'));
+      continue;
+    }
+    if (f.size > MAX_FILE_BYTES){
+      showToast('80MB보다 큰 파일은 추가할 수 없어요 · ' + f.name);
+      continue;
+    }
+    uploadQueue.push({file: f, filename: f.name, size: f.size});
+    accepted++;
+  }
+  if (accepted) await pumpQueue();
+}
+
+async function pumpQueue(){
+  if (queueBusy) return;
+  queueBusy = true;
+  try {
+    while (uploadQueue.length && !state.dupCand){
+      const item = uploadQueue.shift();
+      let text;
+      try { text = await item.file.text(); }
+      catch (e){ showToast('파일을 읽지 못했어요 · ' + item.filename); continue; }
+      const cand = {filename: item.filename, size: item.size, text: text, autoTitle: extractTitle(text, item.filename)};
+      const matches = state.files.filter(function(x){ return x.filename.toLowerCase() === cand.filename.toLowerCase(); });
+      if (matches.length){
+        matches.sort(function(a, b){ return (b.modifiedAt || 0) - (a.modifiedAt || 0); });
+        state.dupCand = cand;
+        state.dupMatches = matches;
+        state.dupTargetId = matches[0].id;
+        showDuplicateModal();
+        break;
+      }
+      await addNewFile(cand, {});
+    }
+  } finally {
+    queueBusy = false;
+  }
+}
+
+async function addNewFile(cand, opts){
+  opts = opts || {};
+  const now = Date.now();
+  let folderId = null;
+  if ('folderId' in opts) folderId = opts.folderId;
+  else if (state.filter.type === 'folder' && folderById(state.filter.id)) folderId = state.filter.id;
+  const rec = {
+    id: newId(),
+    filename: cand.filename,
+    title: cand.autoTitle,
+    autoTitle: cand.autoTitle,
+    version: '',
+    memo: '',
+    folderId: folderId,
+    favorite: false,
+    blob: new Blob([cand.text], {type: 'text/html;charset=utf-8'}),
+    size: cand.size,
+    addedAt: now,
+    modifiedAt: now,
+    lastOpenedAt: null
+  };
+  await idbPut('files', rec);
+  state.files.push(rec);
+  renderAll();
+  updateQuota();
+  showToast('문서를 추가했어요 · ' + rec.filename);
+  return rec;
+}
+
+async function replaceFileContent(existing, cand){
+  const now = Date.now();
+  const wasAutoTitle = !existing.title || existing.title === existing.autoTitle;
+  existing.autoTitle = cand.autoTitle;
+  if (wasAutoTitle) existing.title = cand.autoTitle;
+  existing.blob = new Blob([cand.text], {type: 'text/html;charset=utf-8'});
+  existing.size = cand.size;
+  existing.modifiedAt = now;
+  await idbPut('files', existing);
+  renderAll();
+  updateQuota();
+  showToast('새 버전으로 교체했어요');
+}
+
+function showDuplicateModal(){
+  const cand = state.dupCand, matches = state.dupMatches;
+  if (!cand) return;
+  const items = matches.map(function(m){
+    const fl = folderLabel(m.folderId);
+    return '<label class="dup-item">' +
+      '<input type="radio" name="dupTarget" value="' + esc(m.id) + '"' + (m.id === state.dupTargetId ? ' checked' : '') + '>' +
+      '<span class="di-txt">' +
+        '<span class="t">' + esc(m.title) + '</span>' +
+        '<span class="s">' + fmtSize(m.size) + ' · ' + esc(fl) + ' · 수정 ' + fmtDate(m.modifiedAt) +
+          (m.favorite ? ' · ★ 즐겨찾기' : '') + (m.version ? ' · ' + esc(m.version) : '') + '</span>' +
+      '</span>' +
+    '</label>';
+  }).join('');
+  const html =
+    '<div class="dup-file">' + ICONS.file +
+      '<div class="di-txt"><div class="fname">' + esc(cand.filename) + '</div>' +
+      '<div class="s">새 파일 · ' + fmtSize(cand.size) + ' · 제목: ' + esc(cand.autoTitle) + '</div></div>' +
+    '</div>' +
+    '<p class="dup-choice-label">' + (matches.length > 1 ? '같은 파일명의 기존 항목 중 교체할 항목을 골라 주세요' : '같은 파일명이 이미 저장되어 있어요') + '</p>' +
+    '<div class="dup-list">' + items + '</div>' +
+    '<div class="dup-actions">' +
+      '<button class="btn btn-primary" type="button" data-act="dup-replace">새 버전으로 교체</button>' +
+      '<div class="row2">' +
+        '<button class="btn btn-ghost" type="button" data-act="dup-copy">별도 항목으로 추가</button>' +
+        '<button class="btn btn-ghost" type="button" data-act="dup-skip">건너뛰기</button>' +
+      '</div>' +
+    '</div>' +
+    '<p class="modal-note">\'새 버전으로 교체\'는 내용만 새 파일로 바꾸고 폴더·즐겨찾기·버전·메모는 그대로 둡니다.</p>';
+  openModal('duplicate', '같은 파일이 이미 있어요', html);
+}
+
+function resolveDuplicate(action, targetId){
+  const cand = state.dupCand;
+  if (!cand){ closeModal(); return; }
+  const matches = state.dupMatches;
+  const target = matches.find(function(m){ return m.id === (targetId || state.dupTargetId); }) || matches[0];
+  state.dupCand = null;
+  state.dupMatches = [];
+  state.dupTargetId = null;
+  closeModal();
+  (async function(){
+    try {
+      if (action === 'replace' && target) await replaceFileContent(target, cand);
+      else if (action === 'copy') await addNewFile(cand, {});
+      else showToast('건너뛰었어요');
+    } catch (err){
+      showToast('처리에 실패했어요');
+    }
+    await pumpQueue();
+  })();
+}
+
+/* ════════════════════════ File actions ════════════════════════ */
+async function toggleFavorite(id){
+  const f = fileById(id);
+  if (!f) return;
+  f.favorite = !f.favorite;
+  await idbPut('files', f);
+  renderAll();
+  showToast(f.favorite ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요');
+}
+
+async function deleteFile(id){
+  await idbDel('files', id);
+  state.files = state.files.filter(function(f){ return f.id !== id; });
+  state.selected.delete(id);
+  if (state.confirmDeleteId === id) state.confirmDeleteId = null;
+  renderAll();
+  updateQuota();
+  showToast('문서를 삭제했어요');
+}
+
+function downloadFile(id){
+  const f = fileById(id);
+  if (!f) return;
+  const url = URL.createObjectURL(blobFor(f));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = f.filename || 'document.html';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+  showToast('원본을 내려받았어요 · ' + f.filename);
+}
+
+/* ════════════════════════ Edit modal (title / version / folder / memo) ════════════════════════ */
+function openEditModal(id){
+  const f = fileById(id);
+  if (!f) return;
+  editFileId = id;
+  const opts = '<option value="">미분류</option>' + state.folders.map(function(x){
+    return '<option value="' + esc(x.id) + '"' + (f.folderId === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>';
+  }).join('');
+  const html =
+    '<form class="form" id="editForm" autocomplete="off" novalidate>' +
+      '<label class="field"><span>표시 이름</span><input id="editTitle" type="text" maxlength="80" value="' + esc(f.title) + '"></label>' +
+      '<div class="field-row">' +
+        '<label class="field"><span>버전 라벨 <em>선택</em></span><input id="editVersion" type="text" maxlength="20" placeholder="예: v1.4" value="' + esc(f.version || '') + '"></label>' +
+        '<label class="field"><span>폴더</span><select id="editFolder">' + opts + '</select></label>' +
+      '</div>' +
+      '<label class="field"><span>메모 <em>선택</em></span><textarea id="editMemo" rows="2" maxlength="200" placeholder="짧은 메모 (예: 주말에 정주행할 것)">' + esc(f.memo || '') + '</textarea></label>' +
+      '<p class="form-err" id="editErr" hidden></p>' +
+      '<div class="meta-grid">' +
+        '<div class="wide"><span>파일명</span><b>' + esc(f.filename) + '</b></div>' +
+        '<div><span>용량</span><b>' + fmtSize(f.size) + '</b></div>' +
+        '<div><span>추가한 날</span><b>' + fmtDateTime(f.addedAt) + '</b></div>' +
+        '<div><span>수정·교체한 날</span><b>' + fmtDateTime(f.modifiedAt) + '</b></div>' +
+        '<div><span>마지막으로 연 날</span><b>' + (f.lastOpenedAt ? fmtDateTime(f.lastOpenedAt) : '아직 열지 않음') + '</b></div>' +
+      '</div>' +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn btn-ghost" data-close-modal>취소</button>' +
+        '<button type="submit" class="btn btn-primary" data-act="save-edit">저장</button>' +
+      '</div>' +
+    '</form>';
+  openModal('edit', '이름·정보 수정', html);
+}
+
+async function saveEditForm(){
+  const f = fileById(editFileId);
+  if (!f){ closeModal(); return; }
+  const titleEl = $('#editTitle', el.modalBody), errEl = $('#editErr', el.modalBody);
+  const title = titleEl.value.replace(/\s+/g, ' ').trim();
+  if (!title){
+    errEl.textContent = '표시 이름을 입력해 주세요.';
+    errEl.hidden = false;
+    titleEl.focus();
+    return;
+  }
+  const version = $('#editVersion', el.modalBody).value.trim().slice(0, 20);
+  const memo = $('#editMemo', el.modalBody).value.trim().slice(0, 200);
+  const folderVal = $('#editFolder', el.modalBody).value || null;
+  const changed = title !== f.title || version !== (f.version || '') || memo !== (f.memo || '') || folderVal !== (f.folderId || null);
+  f.title = title.slice(0, 80);
+  f.version = version;
+  f.memo = memo;
+  f.folderId = folderVal;
+  if (changed) f.modifiedAt = Date.now();
+  await idbPut('files', f);
+  closeModal();
+  renderAll();
+  showToast('정보를 저장했어요');
+}
+
+/* ════════════════════════ Folder modal ════════════════════════ */
+function openFolderModal(){
+  folderUI.editId = null;
+  folderUI.deleteId = null;
+  openModal('folders', '폴더 관리', folderModalHTML());
+}
+
+function folderModalHTML(){
+  const rows = state.folders.map(function(f){
+    const n = state.files.filter(function(x){ return x.folderId === f.id; }).length;
+    if (folderUI.editId === f.id){
+      return '<div class="folder-row editing" data-fid="' + esc(f.id) + '">' +
+        '<span class="dot" style="background:' + f.color + '"></span>' +
+        '<form class="rename-form" data-rename-form="' + esc(f.id) + '">' +
+          '<input class="rename-input" type="text" maxlength="20" value="' + esc(f.name) + '" aria-label="폴더 이름">' +
+          '<button class="mini-btn" type="submit">저장</button>' +
+          '<button class="mini-btn" type="button" data-fact="rename-cancel">취소</button>' +
+        '</form>' +
+      '</div>';
+    }
+    let html = '<div class="folder-row" data-fid="' + esc(f.id) + '">' +
+      '<span class="dot" style="background:' + f.color + '"></span>' +
+      '<span class="folder-name">' + esc(f.name) + '</span>' +
+      '<span class="folder-count">' + n + '개</span>' +
+      '<button class="mini-btn" type="button" data-fact="rename">이름 변경</button>' +
+      '<button class="mini-btn danger" type="button" data-fact="delete">삭제</button>' +
+    '</div>';
+    if (folderUI.deleteId === f.id){
+      html += '<div class="folder-confirm" data-cfid="' + esc(f.id) + '">' +
+        '<span class="msg">「' + esc(f.name) + '」 폴더를 삭제할까요? 안의 ' + n + '개 문서는 미분류로 이동합니다.</span>' +
+        '<button class="mini-btn" type="button" data-fact="delete-cancel">취소</button>' +
+        '<button class="mini-btn danger" type="button" data-fact="delete-confirm">삭제</button>' +
+      '</div>';
+    }
+    return html;
+  }).join('');
+  return '<div class="folder-add">' +
+      '<input id="newFolderName" type="text" maxlength="20" placeholder="새 폴더 이름 (예: 코난)" aria-label="새 폴더 이름">' +
+      '<button class="btn btn-primary" id="newFolderAdd" type="button">추가</button>' +
+    '</div>' +
+    '<p class="form-err" id="folderErr" hidden></p>' +
+    '<div class="folder-list">' + (rows || '<div class="folder-empty">아직 폴더가 없어요. 위에서 새 폴더를 만들어 보세요.</div>') + '</div>' +
+    '<p class="modal-note">이름은 언제든 바꿀 수 있어요. 폴더를 삭제하면 안의 문서는 \'미분류\'로 이동합니다.</p>';
+}
+
+function refreshFolderModal(){
+  if (modalType !== 'folders') return;
+  el.modalBody.innerHTML = folderModalHTML();
+}
+
+function showFolderErr(msg){
+  const e = $('#folderErr', el.modalBody);
+  if (e){ e.textContent = msg; e.hidden = false; }
+}
+
+async function addFolderFromInput(){
+  const inp = $('#newFolderName', el.modalBody);
+  if (!inp) return;
+  const name = inp.value.replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (!name){ showFolderErr('폴더 이름을 입력해 주세요.'); inp.focus(); return; }
+  if (state.folders.some(function(f){ return f.name.toLowerCase() === name.toLowerCase(); })){
+    showFolderErr('같은 이름의 폴더가 이미 있어요.');
+    return;
+  }
+  const now = Date.now();
+  const maxOrder = state.folders.reduce(function(m, f){ return Math.max(m, f.order || 0); }, -1);
+  const folder = {id: newId(), name: name, color: pickColor(), order: maxOrder + 1, createdAt: now};
+  await idbPut('folders', folder);
+  state.folders.push(folder);
+  refreshFolderModal();
+  renderAll();
+  showToast('「' + name + '」 폴더를 만들었어요');
+  const inp2 = $('#newFolderName', el.modalBody);
+  if (inp2) inp2.focus();
+}
+
+async function saveFolderRename(form){
+  const fid = form.dataset.renameForm;
+  const folder = state.folders.find(function(f){ return f.id === fid; });
+  if (!folder) return;
+  const input = form.querySelector('input');
+  const name = (input.value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (!name){ showFolderErr('폴더 이름을 입력해 주세요.'); input.focus(); return; }
+  if (state.folders.some(function(f){ return f.id !== fid && f.name.toLowerCase() === name.toLowerCase(); })){
+    showFolderErr('같은 이름의 폴더가 이미 있어요.');
+    return;
+  }
+  folder.name = name;
+  await idbPut('folders', folder);
+  folderUI.editId = null;
+  refreshFolderModal();
+  renderAll();
+  showToast('폴더 이름을 바꿨어요');
+}
+
+async function deleteFolderConfirm(fid){
+  const folder = state.folders.find(function(f){ return f.id === fid; });
+  if (!folder) return;
+  const affected = state.files.filter(function(x){ return x.folderId === fid; });
+  for (let i = 0; i < affected.length; i++){
+    affected[i].folderId = null;
+    await idbPut('files', affected[i]);
+  }
+  await idbDel('folders', fid);
+  state.folders = state.folders.filter(function(x){ return x.id !== fid; });
+  if (state.filter.type === 'folder' && state.filter.id === fid) state.filter = {type: 'all', id: null};
+  folderUI.deleteId = null;
+  folderUI.editId = null;
+  refreshFolderModal();
+  renderAll();
+  showToast('폴더를 삭제했어요');
+}
+
+/* ════════════════════════ Selection / bulk ════════════════════════ */
+function toggleSelectMode(){
+  state.selectMode = !state.selectMode;
+  state.selected.clear();
+  state.bulkConfirm = false;
+  state.confirmDeleteId = null;
+  renderToolbar();
+  renderLibrary();
+  renderBulkBar();
+}
+function exitSelectMode(){
+  state.selectMode = false;
+  state.selected.clear();
+  state.bulkConfirm = false;
+  renderToolbar();
+  renderLibrary();
+  renderBulkBar();
+}
+function toggleSelect(id){
+  if (state.selected.has(id)) state.selected.delete(id);
+  else state.selected.add(id);
+  state.bulkConfirm = false;
+  renderLibrary();
+  renderBulkBar();
+}
+function openMoveModal(){
+  const n = state.selected.size;
+  if (!n) return;
+  const targets = '<button class="move-target" type="button" data-target=""><span class="dot"></span>미분류</button>' +
+    state.folders.map(function(f){
+      const c = state.files.filter(function(x){ return x.folderId === f.id; }).length;
+      return '<button class="move-target" type="button" data-target="' + esc(f.id) + '"><span class="dot" style="background:' + f.color + '"></span>' + esc(f.name) + '<span class="cnt">' + c + '개</span></button>';
+    }).join('');
+  const html = '<p class="modal-note" style="margin:0">선택한 ' + n + '개 문서를 옮길 폴더를 골라 주세요.</p>' +
+    '<div class="move-list">' + targets + '</div>' +
+    '<div class="modal-actions" style="margin-top:12px"><button type="button" class="btn btn-ghost" data-close-modal>취소</button></div>';
+  openModal('move', '폴더로 이동', html);
+}
+async function bulkMoveTo(targetId){
+  const ids = Array.from(state.selected);
+  if (!ids.length) return;
+  const now = Date.now();
+  const changed = state.files.filter(function(f){ return ids.indexOf(f.id) !== -1; });
+  for (let i = 0; i < changed.length; i++){
+    changed[i].folderId = targetId || null;
+    changed[i].modifiedAt = now;
+    await idbPut('files', changed[i]);
+  }
+  closeModal();
+  const name = targetId ? (folderById(targetId) ? folderById(targetId).name : '') : '';
+  exitSelectMode();
+  renderAll();
+  showToast(targetId ? '「' + name + '」 폴더로 옮겼어요' : '미분류로 옮겼어요');
+}
+async function bulkDeleteSelected(){
+  const ids = Array.from(state.selected);
+  if (!ids.length) return;
+  for (let i = 0; i < ids.length; i++){
+    await idbDel('files', ids[i]);
+    if (state.confirmDeleteId === ids[i]) state.confirmDeleteId = null;
+  }
+  state.files = state.files.filter(function(f){ return ids.indexOf(f.id) === -1; });
+  state.bulkConfirm = false;
+  exitSelectMode();
+  renderAll();
+  updateQuota();
+  showToast(ids.length + '개 문서를 삭제했어요');
+}
+
+/* ════════════════════════ Delete all (double confirm) ════════════════════════ */
+async function deleteAllFiles(){
+  const n = state.files.length;
+  if (!n) return;
+  await idbClear('files');
+  state.files = [];
+  state.deleteAllStep = 0;
+  state.selectMode = false;
+  state.selected.clear();
+  state.bulkConfirm = false;
+  state.confirmDeleteId = null;
+  renderAll();
+  updateQuota();
+  showToast('문서 ' + n + '개를 모두 삭제했어요');
+}
+
+/* ════════════════════════ Storage quota text ════════════════════════ */
+async function updateQuota(){
+  const node = el.quotaText;
+  if (!node) return;
+  try {
+    if (navigator.storage && navigator.storage.estimate){
+      const est = await navigator.storage.estimate();
+      if (est && est.quota){
+        const free = Math.max(0, est.quota - (est.usage || 0));
+        node.textContent = '이 기기 여유 공간 약 ' + fmtSize(free);
+        return;
+      }
+    }
+  } catch (e) {}
+  node.textContent = '이 기기에만 저장됨';
+}
+
+/* ════════════════════════ Viewer (full-JS iframe, same-origin Blob URL) ════════════════════════ */
+let currentViewerId = null;
+let currentBlobUrl = null;
+
+function blobFor(rec){
+  if (rec.blob instanceof Blob){
+    if ((rec.blob.type || '').toLowerCase().indexOf('html') !== -1) return rec.blob;
+    return new Blob([rec.blob], {type: 'text/html;charset=utf-8'});
+  }
+  return new Blob([String(rec.blob || '')], {type: 'text/html;charset=utf-8'});
+}
+function cleanupViewerUrl(){
+  if (currentBlobUrl){
+    const old = currentBlobUrl;
+    currentBlobUrl = null;
+    setTimeout(function(){ try { URL.revokeObjectURL(old); } catch (e) {} }, 120);
+  }
+}
+async function openFile(id){
+  const rec = fileById(id);
+  if (!rec) return;
+  currentViewerId = id;
+  const old = currentBlobUrl;
+  const url = URL.createObjectURL(blobFor(rec));
+  currentBlobUrl = url;
+  if (old) setTimeout(function(){ try { URL.revokeObjectURL(old); } catch (e) {} }, 120);
+  el.viewer.hidden = false;
+  document.body.classList.add('viewer-open');
+  el.frame.src = url;
+  positionFloatBarForOpen();
+  rec.lastOpenedAt = Date.now();
+  try { await idbPut('files', rec); } catch (e) {}
+  renderAll();
+}
+function closeViewer(){
+  if (el.viewer.hidden) return;
+  el.viewer.hidden = true;
+  document.body.classList.remove('viewer-open');
+  el.frame.src = 'about:blank';
+  cleanupViewerUrl();
+  currentViewerId = null;
+}
+function reloadViewer(){
+  if (currentViewerId == null) return;
+  const rec = fileById(currentViewerId);
+  if (!rec) return;
+  const old = currentBlobUrl;
+  const url = URL.createObjectURL(blobFor(rec));
+  currentBlobUrl = url;
+  el.frame.src = url;
+  if (old) setTimeout(function(){ try { URL.revokeObjectURL(old); } catch (e) {} }, 900);
+}
+
+/* floating pill position */
+let pillState = {x: 0, y: 0};
+let dragInfo = null;
+let suppressPillClick = false;
+
+function readInsets(){
+  const cs = getComputedStyle(el.safeProbe);
+  return {
+    top: parseFloat(cs.paddingTop) || 0,
+    right: parseFloat(cs.paddingRight) || 0,
+    bottom: parseFloat(cs.paddingBottom) || 0,
+    left: parseFloat(cs.paddingLeft) || 0
+  };
+}
+function pillBounds(){
+  const w = el.floatBar.offsetWidth || 120;
+  const h = el.floatBar.offsetHeight || 40;
+  const ins = readInsets();
+  return {
+    minX: 8 + ins.left, maxX: Math.max(8 + ins.left, window.innerWidth - w - 8 - ins.right),
+    minY: 8 + ins.top, maxY: Math.max(8 + ins.top, window.innerHeight - h - 8 - ins.bottom),
+    w: w, h: h, ins: ins
+  };
+}
+function clampPos(x, y){
+  const b = pillBounds();
+  return {x: Math.min(Math.max(x, b.minX), b.maxX), y: Math.min(Math.max(y, b.minY), b.maxY)};
+}
+function snapToEdge(x, y){
+  const b = pillBounds();
+  const c = clampPos(x, y);
+  const dl = c.x - b.minX, dr = b.maxX - c.x, dt = c.y - b.minY, db = b.maxY - c.y;
+  const m = Math.min(dl, dr, dt, db);
+  if (m === dl) return {x: b.minX, y: c.y};
+  if (m === dr) return {x: b.maxX, y: c.y};
+  if (m === dt) return {x: c.x, y: b.minY};
+  return {x: c.x, y: b.maxY};
+}
+function setPillPos(x, y){
+  const p = clampPos(x, y);
+  pillState = {x: p.x, y: p.y};
+  el.floatBar.style.left = p.x + 'px';
+  el.floatBar.style.top = p.y + 'px';
+}
+function savePillPos(){
+  try { localStorage.setItem(LS_PILL, JSON.stringify({x: Math.round(pillState.x), y: Math.round(pillState.y)})); } catch (e) {}
+}
+function loadSavedPillPos(){
+  try {
+    const p = JSON.parse(localStorage.getItem(LS_PILL) || 'null');
+    if (p && typeof p.x === 'number' && typeof p.y === 'number' && isFinite(p.x) && isFinite(p.y)) return p;
+  } catch (e) {}
+  return null;
+}
+function positionFloatBarForOpen(){
+  const saved = loadSavedPillPos();
+  if (saved){ setPillPos(saved.x, saved.y); return; }
+  const b = pillBounds();
+  // default: right edge, vertically centered (avoids top headers/tabs and bottom-right controls of opened apps)
+  setPillPos(b.maxX, Math.round((window.innerHeight - b.h) / 2));
+}
+
+let clickShield = null;
+function disarmClickShield(){
+  if (!clickShield) return;
+  window.removeEventListener('click', clickShield.stop, true);
+  window.removeEventListener('auxclick', clickShield.stop, true);
+  clearTimeout(clickShield.timer);
+  clickShield = null;
+}
+function armClickShield(){
+  // Swallow the single follow-up click a touch tap may dispatch to whatever sits
+  // under the pill after the viewer closes (prevents click-through to a card or iframe).
+  if (clickShield){
+    clearTimeout(clickShield.timer);
+    clickShield.timer = setTimeout(disarmClickShield, 300);
+    return;
+  }
+  const stop = function(ev){ ev.stopPropagation(); ev.preventDefault(); disarmClickShield(); };
+  clickShield = {stop: stop, timer: setTimeout(disarmClickShield, 300)};
+  window.addEventListener('click', stop, true);
+  window.addEventListener('auxclick', stop, true);
+}
+function activatePillButton(btn){
+  if (!btn) return;
+  armClickShield();
+  if (btn.id === 'pillBack') closeViewer();
+  else if (btn.id === 'pillReload') reloadViewer();
+}
+function onPillDown(e){
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (e.isPrimary === false) return;
+  const curX = parseFloat(el.floatBar.style.left) || pillState.x || 0;
+  const curY = parseFloat(el.floatBar.style.top) || pillState.y || 0;
+  const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+  dragInfo = {pid: e.pointerId, startX: e.clientX, startY: e.clientY, origX: curX, origY: curY, moved: false, btn: btn};
+  // Capture from the start so fast drags never lose the pointer; taps are
+  // dispatched from pointerup (capture routes the native click to the bar).
+  try { el.floatBar.setPointerCapture(e.pointerId); } catch (err) {}
+}
+function onPillMove(e){
+  if (!dragInfo || e.pointerId !== dragInfo.pid) return;
+  const dx = e.clientX - dragInfo.startX, dy = e.clientY - dragInfo.startY;
+  if (!dragInfo.moved && Math.sqrt(dx * dx + dy * dy) > 5){
+    dragInfo.moved = true;
+    el.floatBar.classList.add('dragging');
+  }
+  if (dragInfo.moved){
+    e.preventDefault();
+    setPillPos(dragInfo.origX + dx, dragInfo.origY + dy);
+  }
+}
+function onPillUp(e){
+  if (!dragInfo || (e && e.pointerId !== dragInfo.pid)) return;
+  const info = dragInfo;
+  dragInfo = null;
+  el.floatBar.classList.remove('dragging');
+  try { if (el.floatBar.hasPointerCapture(e.pointerId)) el.floatBar.releasePointerCapture(e.pointerId); } catch (err) {}
+  if (info.moved){
+    const s = snapToEdge(pillState.x, pillState.y);
+    setPillPos(s.x, s.y);
+    savePillPos();
+    suppressPillClick = true;
+    setTimeout(function(){ suppressPillClick = false; }, 90);
+  } else if (e && e.type === 'pointerup' && info.btn){
+    suppressPillClick = true;
+    setTimeout(function(){ suppressPillClick = false; }, 120);
+    activatePillButton(info.btn);
+  }
+}
+
+/* ════════════════════════ Event binding ════════════════════════ */
+function bindEvents(){
+  /* add files */
+  el.addBtn.addEventListener('click', function(){ el.fileInput.click(); });
+  el.fileInput.addEventListener('change', function(){
+    const files = Array.from(el.fileInput.files || []);
+    el.fileInput.value = '';
+    if (files.length) handleFiles(files);
+  });
+
+  /* drag & drop (PC) */
+  let dragDepth = 0;
+  function hasFiles(e){
+    return !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1);
+  }
+  window.addEventListener('dragenter', function(e){
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    el.dropOverlay.hidden = false;
+  });
+  window.addEventListener('dragover', function(e){
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', function(e){
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) el.dropOverlay.hidden = true;
+  });
+  window.addEventListener('drop', function(e){
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    el.dropOverlay.hidden = true;
+    const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+    if (files.length) handleFiles(files);
+  });
+
+  /* search */
+  el.searchInput.addEventListener('input', function(){
+    state.query = el.searchInput.value;
+    el.searchWrap.classList.toggle('has-q', !!state.query);
+    state.selected.clear();
+    state.bulkConfirm = false;
+    state.confirmDeleteId = null;
+    renderLibrary();
+    renderBulkBar();
+  });
+  el.searchClear.addEventListener('click', function(){
+    el.searchInput.value = '';
+    state.query = '';
+    el.searchWrap.classList.remove('has-q');
+    state.selected.clear();
+    state.bulkConfirm = false;
+    renderLibrary();
+    renderBulkBar();
+    el.searchInput.focus();
+  });
+
+  /* chips */
+  el.chipRow.addEventListener('click', function(e){
+    if (e.target.closest('#addFolderBtn')){ openFolderModal(); return; }
+    const chip = e.target.closest('.chip[data-filter]');
+    if (!chip) return;
+    const v = chip.dataset.filter;
+    if (v === 'all') state.filter = {type: 'all', id: null};
+    else if (v === 'fav') state.filter = {type: 'fav', id: null};
+    else if (v === 'unfiled') state.filter = {type: 'unfiled', id: null};
+    else if (v.indexOf('folder:') === 0) state.filter = {type: 'folder', id: v.slice(7)};
+    state.selected.clear();
+    state.bulkConfirm = false;
+    state.confirmDeleteId = null;
+    renderAll();
+  });
+
+  /* toolbar */
+  el.selectModeBtn.addEventListener('click', toggleSelectMode);
+  el.sortSelect.addEventListener('change', function(){
+    state.sort = SORT_VALUES.indexOf(el.sortSelect.value) !== -1 ? el.sortSelect.value : 'recent-open';
+    savePrefs();
+    renderLibrary();
+    renderBulkBar();
+  });
+  el.viewToggle.addEventListener('click', function(e){
+    const b = e.target.closest('button[data-view]');
+    if (!b) return;
+    state.view = b.dataset.view === 'list' ? 'list' : 'grid';
+    savePrefs();
+    renderToolbar();
+    renderLibrary();
+  });
+
+  /* library clicks */
+  el.library.addEventListener('click', function(e){
+    const card = e.target.closest('.doc-card');
+    if (!card) return;
+    const id = card.dataset.id;
+    const actEl = e.target.closest('[data-act]');
+    if (actEl){
+      const act = actEl.dataset.act;
+      if (act === 'open') openFile(id);
+      else if (act === 'star') toggleFavorite(id);
+      else if (act === 'edit') openEditModal(id);
+      else if (act === 'download') downloadFile(id);
+      else if (act === 'delete'){ state.confirmDeleteId = id; renderLibrary(); }
+      else if (act === 'cancel-delete'){ state.confirmDeleteId = null; renderLibrary(); }
+      else if (act === 'confirm-delete') deleteFile(id);
+      else if (act === 'select') toggleSelect(id);
+      return;
+    }
+    if (e.target.closest('.inline-confirm')) return;
+    if (state.selectMode) toggleSelect(id);
+    else openFile(id);
+  });
+  el.library.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.classList && e.target.classList.contains('doc-card')){
+      e.preventDefault();
+      const id = e.target.dataset.id;
+      if (state.selectMode) toggleSelect(id); else openFile(id);
+    }
+  });
+
+  /* empty state */
+  el.emptyState.addEventListener('click', function(e){
+    const b = e.target.closest('[data-eact]');
+    if (!b) return;
+    if (b.dataset.eact === 'empty-add') el.fileInput.click();
+    else if (b.dataset.eact === 'reset-filter'){
+      state.filter = {type: 'all', id: null};
+      state.query = '';
+      el.searchInput.value = '';
+      el.searchWrap.classList.remove('has-q');
+      state.selected.clear();
+      state.bulkConfirm = false;
+      renderAll();
+    }
+  });
+
+  /* storage card (delete-all) */
+  el.storageCard.addEventListener('click', function(e){
+    if (e.target.closest('#deleteAllBtn')){
+      if (!state.files.length) return;
+      state.deleteAllStep = 1;
+      renderDeleteAllBox();
+      return;
+    }
+    const b = e.target.closest('[data-dact]');
+    if (!b) return;
+    const act = b.dataset.dact;
+    if (act === 'da-cancel'){ state.deleteAllStep = 0; renderDeleteAllBox(); }
+    else if (act === 'da-continue'){ state.deleteAllStep = 2; renderDeleteAllBox(); }
+    else if (act === 'da-confirm'){ deleteAllFiles(); }
+  });
+
+  /* bulk bar */
+  el.bulkBar.addEventListener('click', function(e){
+    const b = e.target.closest('[data-bact]');
+    if (!b) return;
+    const act = b.dataset.bact;
+    if (act === 'select-all'){
+      const vis = visibleFiles();
+      const allSel = vis.length > 0 && vis.every(function(f){ return state.selected.has(f.id); });
+      if (allSel) state.selected.clear();
+      else vis.forEach(function(f){ state.selected.add(f.id); });
+      state.bulkConfirm = false;
+      renderLibrary();
+      renderBulkBar();
+    }
+    else if (act === 'bulk-move') openMoveModal();
+    else if (act === 'bulk-delete'){ if (state.selected.size){ state.bulkConfirm = true; renderBulkBar(); } }
+    else if (act === 'bulk-cancel'){ state.bulkConfirm = false; renderBulkBar(); }
+    else if (act === 'bulk-confirm') bulkDeleteSelected();
+    else if (act === 'done') exitSelectMode();
+  });
+
+  /* modal */
+  el.modal.addEventListener('click', function(e){
+    if (e.target.closest('.modal-backdrop')) requestCloseModal();
+  });
+  el.modalHead.addEventListener('click', function(e){
+    if (e.target.closest('[data-close-modal]')) requestCloseModal();
+  });
+  el.modalBody.addEventListener('click', function(e){
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.hasAttribute('data-close-modal')){ requestCloseModal(); return; }
+    const act = btn.dataset.act;
+    if (act === 'dup-replace'){
+      const r = el.modalBody.querySelector('input[name="dupTarget"]:checked');
+      resolveDuplicate('replace', r ? r.value : null);
+      return;
+    }
+    if (act === 'dup-copy'){ resolveDuplicate('copy'); return; }
+    if (act === 'dup-skip'){ resolveDuplicate('skip'); return; }
+    if (btn.id === 'newFolderAdd'){ addFolderFromInput(); return; }
+    if (btn.classList.contains('move-target')){ bulkMoveTo(btn.dataset.target || null); return; }
+    const fact = btn.dataset.fact;
+    if (fact){
+      const row = btn.closest('.folder-row');
+      const cf = btn.closest('.folder-confirm');
+      const fid = row ? row.dataset.fid : (cf ? cf.dataset.cfid : null);
+      if (fact === 'rename'){ folderUI.editId = fid; folderUI.deleteId = null; refreshFolderModal(); const i = el.modalBody.querySelector('.rename-input'); if (i) i.focus(); }
+      else if (fact === 'rename-cancel'){ folderUI.editId = null; refreshFolderModal(); }
+      else if (fact === 'delete'){ folderUI.deleteId = fid; folderUI.editId = null; refreshFolderModal(); }
+      else if (fact === 'delete-cancel'){ folderUI.deleteId = null; refreshFolderModal(); }
+      else if (fact === 'delete-confirm'){ deleteFolderConfirm(fid); }
+    }
+  });
+  el.modalBody.addEventListener('submit', function(e){
+    if (e.target.id === 'editForm'){ e.preventDefault(); saveEditForm(); return; }
+    if (e.target.matches('[data-rename-form]')){ e.preventDefault(); saveFolderRename(e.target); return; }
+  });
+  el.modalBody.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target && e.target.id === 'newFolderName'){
+      e.preventDefault();
+      addFolderFromInput();
+    }
+  });
+
+  /* Esc closes modal */
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !el.modal.hidden) requestCloseModal();
+  });
+
+  /* viewer floating pill */
+  el.floatBar.addEventListener('pointerdown', onPillDown);
+  el.floatBar.addEventListener('pointermove', onPillMove);
+  el.floatBar.addEventListener('pointerup', onPillUp);
+  el.floatBar.addEventListener('pointercancel', onPillUp);
+  el.pillBack.addEventListener('click', function(e){
+    if (suppressPillClick) return;
+    closeViewer();
+  });
+  el.pillReload.addEventListener('click', function(e){
+    if (suppressPillClick) return;
+    reloadViewer();
+  });
+  window.addEventListener('resize', function(){
+    if (!el.viewer.hidden){
+      const p = clampPos(pillState.x, pillState.y);
+      setPillPos(p.x, p.y);
+    }
+  });
+}
+
+/* ════════════════════════ Init ════════════════════════ */
+function cacheEls(){
+  el = {
+    statCount: $('#statCount'),
+    statSize: $('#statSize'),
+    quotaText: $('#quotaText'),
+    sizeBar: $('#sizeBar'),
+    storageCard: $('#storageCard'),
+    deleteAllBtn: $('#deleteAllBtn'),
+    deleteAllBox: $('#deleteAllBox'),
+    searchWrap: $('#searchWrap'),
+    searchInput: $('#searchInput'),
+    searchClear: $('#searchClear'),
+    addBtn: $('#addBtn'),
+    chipRow: $('#chipRow'),
+    selectModeBtn: $('#selectModeBtn'),
+    sortSelect: $('#sortSelect'),
+    viewToggle: $('#viewToggle'),
+    library: $('#library'),
+    emptyState: $('#emptyState'),
+    bulkBar: $('#bulkBar'),
+    dropOverlay: $('#dropOverlay'),
+    modal: $('#modal'),
+    modalCard: $('#modalCard'),
+    modalHead: $('#modalHead'),
+    modalTitle: $('#modalTitle'),
+    modalBody: $('#modalBody'),
+    toast: $('#toast'),
+    viewer: $('#viewer'),
+    frame: $('#viewerFrame'),
+    floatBar: $('#floatBar'),
+    pillBack: $('#pillBack'),
+    pillReload: $('#pillReload'),
+    fileInput: $('#fileInput'),
+    safeProbe: $('#safeProbe')
+  };
+}
+
+async function loadState(){
+  state.files = await idbGetAll('files');
+  state.folders = (await idbGetAll('folders')).sort(function(a, b){ return (a.order || 0) - (b.order || 0); });
+  const seeded = await idbGet('meta', 'seeded');
+  if (!seeded){
+    if (!state.folders.length){
+      const now = Date.now();
+      for (let i = 0; i < DEFAULT_FOLDERS.length; i++){
+        const folder = {id: newId(), name: DEFAULT_FOLDERS[i], color: PALETTE[i], order: i, createdAt: now};
+        await idbPut('folders', folder);
+        state.folders.push(folder);
+      }
+    }
+    await idbPut('meta', {k: 'seeded', v: 1});
+  }
+  state.files.forEach(function(f){
+    if (typeof f.favorite !== 'boolean') f.favorite = !!f.favorite;
+    if (f.version == null) f.version = '';
+    if (f.memo == null) f.memo = '';
+    if (f.folderId === undefined) f.folderId = null;
+    if (!f.addedAt) f.addedAt = Date.now();
+    if (!f.modifiedAt) f.modifiedAt = f.addedAt;
+    if (f.lastOpenedAt === undefined) f.lastOpenedAt = null;
+  });
+  loadPrefs();
+}
+
+function registerSW(){
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  const go = function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); };
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go);
+}
+
+async function init(){
+  cacheEls();
+  bindEvents();
+  try {
+    db = await idbOpen();
+    await loadState();
+  } catch (err) {
+    el.emptyState.hidden = false;
+    el.emptyState.innerHTML = '<div class="art">' + ICONS.file + '</div><h3>저장소를 열 수 없어요</h3><p>브라우저 설정에서 이 사이트의 데이터 저장이 허용돼 있는지 확인해 주세요.</p>';
+    return;
+  }
+  renderAll();
+  updateQuota();
+  registerSW();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
