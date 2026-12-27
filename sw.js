@@ -1,5 +1,5 @@
-/* 내 HTML 뷰어 v1.1 — offline shell service worker (zero external requests) */
-const VERSION = 'jhv-shell-v1.1';
+/* 내 HTML 뷰어 v1.1.1 — offline shell service worker (zero external requests) */
+const VERSION = 'jhv-shell-v1.1.1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'].map(
   (p) => new URL(p, self.registration.scope).href
 );

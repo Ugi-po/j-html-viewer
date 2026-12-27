@@ -1,4 +1,4 @@
-# 내 HTML 뷰어 (HTML Viewer PWA) — v1.1
+# 내 HTML 뷰어 (HTML Viewer PWA) — v1.1.1
 
 내 iPhone·PC에서 **오프라인 단일 HTML 문서**를 이 기기에만 저장해 두고 여는 개인 뷰어 PWA입니다.
 파일은 **서버로 전송되지 않고**(전송 0) 이 기기의 IndexedDB에만 저장됩니다. HTML 안의 JavaScript·`localStorage`·핀치 줌이 그대로 동작합니다.
@@ -9,7 +9,7 @@
 |---|---|
 | `index.html` | 서재 UI + 저장소(IndexedDB) + 뷰어 (전부 인라인, 외부 요청 0) |
 | `manifest.json` | PWA 매니페스트 (`display: standalone`, 이름 `내 HTML 뷰어`) |
-| `sw.js` | 오프라인용 서비스 워커 (앱 껍데기 캐시 — v1.1은 `jhv-shell-v1.1`) |
+| `sw.js` | 오프라인용 서비스 워커 (앱 껍데기 캐시 — v1.1.1은 `jhv-shell-v1.1.1`) |
 | `icon-180.png`, `icon-512.png` | 홈 화면 아이콘 |
 | `.nojekyll` | GitHub Pages(Jekyll) 비활성화 |
 | `README.md` | 이 안내문 |
@@ -23,7 +23,7 @@
 2. 이 폴더의 배포 파일만 올립니다 (`index.html`, `manifest.json`, `sw.js`, `icon-180.png`, `icon-512.png`, `.nojekyll`, `README.md`, `.gitignore`).
    ```bash
    git init && git add index.html manifest.json sw.js icon-180.png icon-512.png .nojekyll README.md .gitignore
-   git commit -m "내 HTML 뷰어 PWA v1.1"
+   git commit -m "내 HTML 뷰어 PWA v1.1.1"
    git branch -M main
    git remote add origin https://github.com/Ugi-po/j-html-viewer.git
    git push -u origin main
@@ -68,6 +68,15 @@
   기존 `files`·`folders`·`meta` 데이터는 손대지 않아 v1.0에 저장한 문서·폴더·즐겨찾기·버전 라벨·메모가 그대로 남습니다(새 필드 `pinned`/`lastReplace`만 기본값으로 채움).
 - 같은 주소(GitHub Pages)에서 새 `index.html`과 `sw.js`(캐시 `jhv-shell-v1.1`)를 받으면 다음 실행 때 자동으로 최신 버전으로 바뀝니다. 서비스 워커는 앱 껍데기만 캐시하며 문서 데이터는 IndexedDB에만 있습니다.
 - 서재 백업 파일은 v1.1 형식(`"format": "jhv-backup"`)이며, v1.0에는 없던 기능이므로 v1.0 앱에서는 복원할 수 없습니다.
+
+## 5. v1.1.1 핫픽스 (iPhone 흰 화면 수정)
+
+- **원인**: iOS Safari·홈 화면 PWA(WebKit)에서는 IndexedDB에 **Blob**으로 저장한 본문을 다시 꺼내 `blob:` URL로 `<iframe>`에 여는 방식이 불안정합니다(WebKit이 IDB의 Blob을 손상·차단 — `WebKitBlobResource` 오류, 빈 본문, 흰 화면).
+- **수정**: 
+  - 본문을 Blob 대신 **HTML 문자열(text)** 로 저장합니다. v1.0·v1.1에서 Blob으로 저장해 둔 문서는 앱을 열 때 읽을 수 있으면 자동으로 문자열로 바꿔 다시 저장합니다(내용·메타데이터 무손실).
+  - 뷰어는 `blob:` URL 대신 같은 출처의 **`iframe.srcdoc`** 으로 먼저 그리고, 비어 있으면 **`contentDocument.open()/write()/close()`**, 그래도 안 되면 새 Blob URL 순으로 자동 폴백합니다. 각 단계 뒤 실제 내용이 그려졌는지 확인합니다. `localStorage`는 부모 앱과 같은 출처로 그대로 공유됩니다.
+  - 문서를 여는 동안 로딩 스피너를 보여 주고, 끝까지 열지 못하거나 저장된 본문이 손상됐으면 흰 화면 대신 이유 안내와 **다시 시도 / 원본 다운로드** 버튼을 보여 줍니다. **`← 서재`** 플로팅 버튼은 어떤 화면에서도 위에 떠 있습니다.
+- `sw.js` 캐시를 `jhv-shell-v1.1.1`로 올려 새로 열면 바로 적용됩니다. IndexedDB 버전(2)·스토어 구성은 그대로입니다.
 
 ## 주의
 

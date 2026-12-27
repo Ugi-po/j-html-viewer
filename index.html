@@ -441,8 +441,23 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
 
 /* ───────── Viewer ───────── */
 .viewer{position:fixed; inset:0; z-index:1000; background:#fff;}
-.viewer iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#fff;}
-.float-bar{position:absolute; left:0; top:0; z-index:10; display:flex; align-items:center; gap:1px; height:40px; padding:0 3px; border-radius:999px;
+.viewer iframe{position:absolute; inset:0; z-index:1; width:100%; height:100%; border:0; display:block; background:#fff;}
+/* v1.1.1: 로딩 스피너 · 실패 안내(흰 화면 대신 이유와 복구 버튼) */
+.viewer-loading{position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#fff; color:#64748b; font-size:13px; font-weight:700; pointer-events:none;}
+.viewer-loading[hidden]{display:none;}
+.vw-spinner{width:34px; height:34px; border-radius:50%; border:3px solid #dbe3ee; border-top-color:#c9a227; animation:vwspin .8s linear infinite;}
+@keyframes vwspin{to{transform:rotate(360deg);}}
+.viewer-error{position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; padding:calc(70px + env(safe-area-inset-top)) 18px calc(84px + env(safe-area-inset-bottom)); background:#f4f6fa; color:#14263e; overflow:auto;}
+.viewer-error[hidden]{display:none;}
+.vw-err-box{width:100%; max-width:400px; background:#fff; border:1px solid #e2e8f1; border-radius:18px; padding:22px 18px 18px; text-align:center; box-shadow:0 14px 34px -18px rgba(15,29,48,.35);}
+.vw-err-art{width:52px; height:52px; margin:0 auto 10px; border-radius:16px; background:#fdf0ee; color:#c23b2e; display:flex; align-items:center; justify-content:center;}
+.vw-err-art svg{width:26px; height:26px;}
+.vw-err-box h3{margin:0 0 6px; font-size:16px; font-weight:800; letter-spacing:-.01em;}
+.vw-err-box p{margin:0 0 12px; font-size:12.5px; line-height:1.6; color:#475569;}
+.vw-err-acts{display:flex; flex-direction:column; gap:7px; margin:12px 0 10px;}
+.vw-err-acts .btn{height:44px; width:100%;}
+.vw-err-box .vw-err-hint{margin:0; font-size:11.5px; color:#94a3b8;}
+.float-bar{position:absolute; left:0; top:0; z-index:40; display:flex; align-items:center; gap:1px; height:40px; padding:0 3px; border-radius:999px;
   background:rgba(15,29,48,.84); border:1px solid rgba(255,255,255,.2);
   box-shadow:0 10px 26px -8px rgba(5,12,24,.6), inset 0 1px 0 rgba(255,255,255,.12);
   -webkit-backdrop-filter:saturate(1.5) blur(14px); backdrop-filter:saturate(1.5) blur(14px);
@@ -542,7 +557,7 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
 .toggle-row[aria-pressed="true"] b{color:var(--gold-ink); background:var(--gold-soft);}
 
 .float-bar{transition:opacity .22s ease, height .18s ease, padding .18s ease, box-shadow .15s;}
-.float-bar.collapsed{opacity:.42; height:26px; padding:0 7px; box-shadow:0 4px 12px -6px rgba(5,12,24,.55);}
+.float-bar.collapsed{opacity:.66; height:26px; padding:0 7px; box-shadow:0 4px 12px -6px rgba(5,12,24,.55);}
 .float-bar.collapsed .pill-btn, .float-bar.collapsed .pill-sep{display:none;}
 .pill-knob{display:none; align-items:center; justify-content:center; height:100%; padding:0 1px; font-size:10px; letter-spacing:1.5px; color:#f4f7fb;}
 .float-bar.collapsed .pill-knob{display:inline-flex;}
@@ -568,7 +583,7 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
         <path d="M21.4 13.6l-2.8 12.8" fill="none" stroke="#c9a227" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
       <div class="brand-text">
-        <h1>내 HTML 뷰어<span class="ver-tag">v1.1</span></h1>
+        <h1>내 HTML 뷰어<span class="ver-tag">v1.1.1</span></h1>
         <p class="privacy">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
           서버 전송 0 · 이 기기 안에서만 저장
@@ -650,7 +665,7 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
     <section id="library" class="library grid" aria-live="polite" aria-label="문서 목록"></section>
     <div id="emptyState" class="empty-state" hidden></div>
 
-    <footer class="foot-note">저장된 파일은 이 브라우저(이 기기)에만 남아요. 브라우저 데이터를 지우면 함께 사라지니 원본 파일을 따로 보관해 두세요.<br>내 HTML 뷰어 v1.1</footer>
+    <footer class="foot-note">저장된 파일은 이 브라우저(이 기기)에만 남아요. 브라우저 데이터를 지우면 함께 사라지니 원본 파일을 따로 보관해 두세요.<br>내 HTML 뷰어 v1.1.1</footer>
   </main>
 
   <div id="bulkBar" class="bulk-bar" role="region" aria-label="선택한 문서 일괄 작업" hidden></div>
@@ -675,6 +690,22 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
 
   <div id="viewer" class="viewer" hidden aria-hidden="true">
     <iframe id="viewerFrame" title="문서 뷰어" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+    <div id="viewerLoading" class="viewer-loading" hidden role="status" aria-live="polite">
+      <span class="vw-spinner" aria-hidden="true"></span>
+      <span id="viewerLoadingText">문서를 불러오는 중…</span>
+    </div>
+    <div id="viewerError" class="viewer-error" hidden role="alert">
+      <div class="vw-err-box">
+        <div class="vw-err-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h6.5L18.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5v5h5"/><path d="M12 11v4"/><path d="M12 17.6v.2"/></svg></div>
+        <h3 id="viewerErrorTitle">문서를 열지 못했어요</h3>
+        <p id="viewerErrorMsg"></p>
+        <div class="vw-err-acts">
+          <button id="viewerRetry" class="btn btn-primary" type="button">다시 시도</button>
+          <button id="viewerDownload" class="btn btn-ghost" type="button">원본 다운로드</button>
+        </div>
+        <p class="vw-err-hint">문서가 계속 비어 보이면 원본 HTML 파일을 다시 올려 주세요. 서재의 다른 문서는 그대로 남아 있어요.</p>
+      </div>
+    </div>
     <div id="floatBar" class="float-bar" role="toolbar" aria-label="뷰어 도구">
       <button id="pillBack" class="pill-btn" type="button">← 서재</button>
       <span class="pill-sep" aria-hidden="true"></span>
@@ -1316,7 +1347,8 @@ async function pumpQueue(){
         showDuplicateModal();
         break;
       }
-      await addNewFile(cand, {});
+      try { await addNewFile(cand, {}); }
+      catch (e){ showToast('저장하지 못했어요 · 기기 저장 공간을 확인해 주세요'); }
     }
   } finally {
     queueBusy = false;
@@ -1338,7 +1370,7 @@ async function addNewFile(cand, opts){
     memo: '',
     folderId: folderId,
     favorite: false,
-    blob: new Blob([cand.text], {type: 'text/html;charset=utf-8'}),
+    blob: cand.text,   /* v1.1.1: Blob 대신 HTML 문자열로 저장 (WebKit IDB Blob 손상 회피) */
     size: cand.size,
     addedAt: now,
     modifiedAt: now,
@@ -1360,7 +1392,7 @@ async function replaceFileContent(existing, cand, memo){
   await pushVersion(existing, String(memo || '').trim().slice(0, 80));
   existing.autoTitle = cand.autoTitle;
   if (wasAutoTitle) existing.title = cand.autoTitle;
-  existing.blob = new Blob([cand.text], {type: 'text/html;charset=utf-8'});
+  existing.blob = cand.text;
   existing.size = cand.size;
   existing.modifiedAt = now;
   existing.lastReplace = {at: now, delta: cand.size - prevSize};
@@ -1373,13 +1405,14 @@ async function replaceFileContent(existing, cand, memo){
 
 /* ════════════════════════ Previous versions (v1.1) ════════════════════════ */
 async function pushVersion(file, memo){
+  const prev = await htmlTextOf(file);
   const rec = {
     id: newId(),
     fileId: file.id,
     filename: file.filename || '',
     title: file.title || '',
     version: file.version || '',
-    blob: blobFor(file),
+    blob: (prev && prev.text != null) ? prev.text : blobFor(file),
     size: file.size || 0,
     savedAt: Date.now(),
     memo: memo || ''
@@ -1418,16 +1451,18 @@ async function rollbackVersion(vid){
   if (!f) return;
   const now = Date.now();
   const curSize = f.size || 0;
+  const curText = await htmlTextOf(f);
+  const verText = await htmlTextOf(v);
   /* 지금 본문도 자동 백업해 안전하게 롤백 */
   const auto = {
     id: newId(), fileId: f.id, filename: f.filename || '', title: f.title || '', version: f.version || '',
-    blob: blobFor(f), size: curSize, savedAt: now, memo: '되돌리기 전 자동 백업'
+    blob: (curText && curText.text != null) ? curText.text : blobFor(f), size: curSize, savedAt: now, memo: '되돌리기 전 자동 백업'
   };
   await idbPut('versions', auto);
   state.versions.push(auto);
   await idbDel('versions', v.id);
   state.versions = state.versions.filter(function(x){ return x.id !== v.id; });
-  f.blob = blobFor(v);
+  f.blob = (verText && verText.text != null) ? verText.text : '';
   f.size = v.size || 0;
   f.modifiedAt = now;
   f.lastReplace = {at: now, delta: (v.size || 0) - curSize};
@@ -1852,12 +1887,16 @@ function blobToBase64(blob){
     } catch (e){ rej(e); }
   });
 }
-function base64ToBlob(b64, type){
+function base64ToText(b64){
+  /* 백업의 blobB64(HTML 원본 바이트의 base64)를 UTF-8 문자열로 되돌린다 */
   const bin = atob(String(b64 || ''));
   const len = bin.length;
   const bytes = new Uint8Array(len);
   for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-  return new Blob([bytes], {type: type || 'text/html;charset=utf-8'});
+  if (typeof TextDecoder !== 'undefined'){
+    try { return new TextDecoder('utf-8').decode(bytes); } catch (e) {}
+  }
+  try { return decodeURIComponent(escape(bin)); } catch (e) { return bin; }
 }
 function lsSnapshot(){
   const out = {};
@@ -1901,7 +1940,7 @@ async function buildBackup(){
   }
   const meta = await idbGetAll('meta');
   return {
-    format: BACKUP_FORMAT, formatVersion: 1, app: 'j-html-viewer', appVersion: '1.1',
+    format: BACKUP_FORMAT, formatVersion: 1, app: 'j-html-viewer', appVersion: '1.1.1',
     exportedAt: Date.now(), folders: state.folders, files: files, versions: versions, meta: meta,
     localStorage: lsSnapshot()
   };
@@ -1997,7 +2036,7 @@ function fileForRestore(f){
     id: f.id, filename: f.filename || 'document.html', title: f.title || '', autoTitle: f.autoTitle || f.title || '',
     version: f.version || '', memo: f.memo || '', folderId: f.folderId || null,
     favorite: !!f.favorite, pinned: !!f.pinned, pinnedAt: f.pinnedAt || 0,
-    blob: base64ToBlob(f.blobB64, f.blobType || 'text/html;charset=utf-8'),
+    blob: base64ToText(f.blobB64),
     size: Number(f.size) || 0, addedAt: f.addedAt || Date.now(), modifiedAt: f.modifiedAt || f.addedAt || Date.now(),
     lastOpenedAt: f.lastOpenedAt || null, lastReplace: f.lastReplace || null
   };
@@ -2007,7 +2046,7 @@ function fileForRestore(f){
 function versionForRestore(v){
   return {
     id: v.id, fileId: v.fileId, filename: v.filename || '', title: v.title || '', version: v.version || '',
-    blob: base64ToBlob(v.blobB64, v.blobType || 'text/html;charset=utf-8'),
+    blob: base64ToText(v.blobB64),
     size: Number(v.size) || 0, savedAt: v.savedAt || Date.now(), memo: v.memo || ''
   };
 }
@@ -2167,7 +2206,7 @@ function settingsModalHTML(){
     '<div class="seg" role="group" aria-label="테마 선택">' + seg + '</div></div>' +
     '<div class="set-block"><h3>뷰어 플로팅 버튼</h3><p class="modal-note">문서를 보는 동안 3초간 조작이 없으면 반투명하고 작게 접혀 내용을 덜 가려요. 탭하거나 끌면 바로 펼쳐져요.</p>' +
     '<button class="toggle-row" type="button" data-act="toggle-pill-collapse" aria-pressed="' + (state.pillCollapse ? 'true' : 'false') + '"><span>3초 자동 접힘</span><b>' + (state.pillCollapse ? 'ON' : 'OFF') + '</b></button></div>' +
-    '<p class="modal-note">내 HTML 뷰어 v1.1 · 모든 데이터는 이 기기에만 저장됩니다.</p>';
+    '<p class="modal-note">내 HTML 뷰어 v1.1.1 · 모든 데이터는 이 기기에만 저장됩니다.</p>';
 }
 function openSettingsModal(){ openModal('settings', '설정', settingsModalHTML()); }
 
@@ -2188,9 +2227,20 @@ async function updateQuota(){
   node.textContent = '이 기기에만 저장됨';
 }
 
-/* ════════════════════════ Viewer (full-JS iframe, same-origin Blob URL) ════════════════════════ */
+/* ════════════════════════ Viewer (v1.1.1: IDB HTML text → same-origin iframe) ════════════════════════
+   iOS Safari · 홈 화면 PWA(WebKit)에서는 IndexedDB에 Blob을 넣었다 꺼내 blob: URL로 iframe에 열면
+   본문이 비거나 흰 화면이 되는 사례가 있어(WebKit의 IDB Blob 손상·차단 문제),
+   본문은 문자열로 저장하고 iframe은 같은 출처(same-origin) 문서로 직접 채운다.
+     1) iframe.srcdoc  — Safari·Chrome 모두 같은 출처(localStorage 공유)이고, 큰 문서(5MB급)에서도 안정적
+     2) about:blank iframe 문서에 contentDocument.open()/write()/close()
+     3) (최후 수단) 새로 만든 Blob URL
+   각 단계 뒤 실제로 본문이 그려졌는지 확인하고, 비어 있으면 다음 단계로 넘어간다.
+   모두 실패하면 흰 화면 대신 이유 안내 · 다시 시도 · 원본 다운로드 · ← 서재(플로팅)를 보여 준다. */
 let currentViewerId = null;
 let currentBlobUrl = null;
+let viewerLoadSeq = 0;
+let viewerLoadState = 'idle';   // 'idle' | 'loading' | 'ready' | 'error'
+const VIEWER_STEP_TIMEOUT = 5000;
 
 function blobFor(rec){
   if (rec.blob instanceof Blob){
@@ -2199,6 +2249,47 @@ function blobFor(rec){
   }
   return new Blob([String(rec.blob || '')], {type: 'text/html;charset=utf-8'});
 }
+function byteSizeOfText(text){
+  try { return new Blob([String(text)]).size; } catch (e) { return String(text).length; }
+}
+function sleepMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+/* 저장된 본문을 HTML 문자열로 읽는다. (v1.1.1부터는 문자열, v1.0·v1.1은 Blob으로 저장돼 있음)
+   반환: {text, error} — error는 'missing' | 'empty' | 'unreadable' */
+async function htmlTextOf(rec){
+  if (!rec) return {text: null, error: 'missing'};
+  const b = rec.blob;
+  if (typeof b === 'string') return b.length ? {text: b, error: null} : {text: '', error: 'empty'};
+  if (b instanceof Blob){
+    /* IDB에서 꺼낸 Blob이 0바이트로 비었으면(WebKit 손상) 내용이 사라진 것 */
+    if (!b.size && (rec.size || 0) > 0) return {text: '', error: 'unreadable'};
+    let text = null;
+    try { text = await b.text(); }
+    catch (e){
+      try {
+        text = await new Promise(function(res, rej){
+          const fr = new FileReader();
+          fr.onload = function(){ res(String(fr.result || '')); };
+          fr.onerror = function(){ rej(fr.error || new Error('read')); };
+          fr.readAsText(b);
+        });
+      } catch (e2){ return {text: null, error: 'unreadable'}; }
+    }
+    if (!text || !text.length) return {text: text || '', error: (b.size || rec.size) ? 'unreadable' : 'empty'};
+    return {text: text, error: null};
+  }
+  if (b == null) return {text: null, error: 'empty'};
+  const s = String(b);
+  return s.length ? {text: s, error: null} : {text: '', error: 'empty'};
+}
+/* 옛 Blob 레코드를 문자열로 바꾼다(성공하면 rec.blob을 문자열로 교체하고 true). 손상된 Blob은 건드리지 않는다. */
+async function blobRecordToText(rec){
+  if (!(rec.blob instanceof Blob)) return false;
+  const res = await htmlTextOf(rec);
+  if (!res || res.error || !res.text || !res.text.length) return false;
+  rec.blob = res.text;
+  return true;
+}
 function cleanupViewerUrl(){
   if (currentBlobUrl){
     const old = currentBlobUrl;
@@ -2206,44 +2297,201 @@ function cleanupViewerUrl(){
     setTimeout(function(){ try { URL.revokeObjectURL(old); } catch (e) {} }, 120);
   }
 }
+
+/* ── iframe 렌더 단계 ── */
+function frameHasContent(){
+  try {
+    const d = el.frame.contentDocument;
+    if (!d || !d.body) return false;
+    if ((d.body.innerHTML || '').trim().length) return true;
+    if ((d.title || '').trim().length) return true;
+    if (d.querySelector && d.querySelector('style, script, link, canvas, svg, img, video, iframe, object, embed, template')) return true;
+    return false;
+  } catch (e) { return false; }
+}
+function waitFrameEvent(frame, type, timeoutMs){
+  return new Promise(function(resolve){
+    let done = false;
+    const finish = function(ok){ if (done) return; done = true; frame.removeEventListener(type, onEv); clearTimeout(timer); resolve(ok); };
+    const onEv = function(){ finish(true); };
+    frame.addEventListener(type, onEv);
+    const timer = setTimeout(function(){ finish(false); }, timeoutMs);
+  });
+}
+async function waitFrameRendered(timeoutMs){
+  const end = Date.now() + (timeoutMs || 900);
+  do {
+    if (frameHasContent()) return true;
+    await sleepMs(30);
+  } while (Date.now() < end);
+  return frameHasContent();
+}
+async function resetFrameToBlank(){
+  /* about:blank 문서를 새로 띄워 같은 출처·깨끗한 상태에서 시작한다 (srcdoc·blob 문서가 남아 있으면 교체) */
+  try { el.frame.removeAttribute('srcdoc'); } catch (e) {}
+  const p = waitFrameEvent(el.frame, 'load', 600);
+  try { el.frame.src = 'about:blank'; } catch (e) {}
+  await p;
+  await sleepMs(0);
+}
+async function renderViaDocWrite(text, seq){
+  await resetFrameToBlank();
+  if (seq !== viewerLoadSeq) return false;
+  const d = el.frame.contentDocument;
+  if (!d) return false;
+  d.open();
+  try { d.write(text); } finally { d.close(); }
+  if (seq !== viewerLoadSeq) return false;
+  return await waitFrameRendered(900);
+}
+async function renderViaSrcdoc(text, seq){
+  await resetFrameToBlank();
+  if (seq !== viewerLoadSeq) return false;
+  const p = waitFrameEvent(el.frame, 'load', VIEWER_STEP_TIMEOUT + 2600);
+  el.frame.srcdoc = text;
+  const loaded = await p;
+  if (seq !== viewerLoadSeq) return false;
+  return loaded && await waitFrameRendered(300);
+}
+async function renderViaFreshBlobUrl(text, seq){
+  await resetFrameToBlank();
+  if (seq !== viewerLoadSeq) return false;
+  let url;
+  try { url = URL.createObjectURL(new Blob([text], {type: 'text/html;charset=utf-8'})); } catch (e) { return false; }
+  const old = currentBlobUrl;
+  currentBlobUrl = url;
+  if (old) setTimeout(function(){ try { URL.revokeObjectURL(old); } catch (e) {} }, 900);
+  const p = waitFrameEvent(el.frame, 'load', VIEWER_STEP_TIMEOUT);
+  el.frame.src = url;
+  const loaded = await p;
+  if (seq !== viewerLoadSeq) return false;
+  return loaded && await waitFrameRendered(300);
+}
+async function loadIntoFrame(text, seq){
+  const steps = [renderViaSrcdoc, renderViaDocWrite, renderViaFreshBlobUrl];
+  for (let i = 0; i < steps.length; i++){
+    if (seq !== viewerLoadSeq) return false;
+    let ok = false;
+    try { ok = await steps[i](text, seq); } catch (e) { ok = false; }
+    if (seq !== viewerLoadSeq) return false;
+    if (ok && frameHasContent()) return true;
+  }
+  return false;
+}
+
+/* ── 뷰어 로딩/오류 UI ── */
+function showViewerLoading(on){
+  if (!el.viewerLoading) return;
+  el.viewerLoading.hidden = !on;
+}
+function hideViewerError(){
+  if (el.viewerError) el.viewerError.hidden = true;
+}
+function showViewerError(opts){
+  opts = opts || {};
+  viewerLoadState = 'error';
+  showViewerLoading(false);
+  el.viewerErrorTitle.textContent = opts.title || '문서를 열지 못했어요';
+  el.viewerErrorMsg.textContent = opts.message || '';
+  el.viewerDownload.hidden = !!opts.noDownload;
+  el.viewerError.hidden = false;
+  /* 오류 화면에서는 ← 서재 버튼이 반드시 보이도록 펼치고, 자동 접힘을 멈춘다 */
+  clearPillIdle();
+  expandPill();
+  /* 사용자가 옮겨 둔 위치가 없으면 안내 카드의 버튼을 가리지 않게 오른쪽 위로 비켜 둔다 */
+  if (!loadSavedPillPos()){
+    const pb = pillBounds();
+    setPillPos(pb.maxX, pb.minY);
+  }
+  anchorPill();
+}
+function rafNext(){
+  /* 화면이 그려진 뒤 iframe에 쓰도록 한 프레임 양보 (숨긴 iframe에 바로 쓰면 WebKit에서 비는 사례 방지) */
+  return new Promise(function(res){
+    let done = false;
+    const fin = function(){ if (done) return; done = true; res(); };
+    try {
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(fin, 0); }); });
+    } catch (e) {}
+    setTimeout(fin, 150);
+  });
+}
+
+async function renderCurrentViewer(rec){
+  if (!rec) return;
+  const seq = ++viewerLoadSeq;
+  viewerLoadState = 'loading';
+  hideViewerError();
+  showViewerLoading(true);
+  let res = null;
+  try { res = await htmlTextOf(rec); } catch (e) { res = {text: null, error: 'unreadable'}; }
+  if (seq !== viewerLoadSeq) return;
+  if (!res || res.error || !res.text || !res.text.trim()){
+    const unreadable = !!(res && res.error === 'unreadable');
+    showViewerError({
+      title: unreadable ? '저장된 본문을 읽지 못했어요' : '문서 내용이 비어 있어요',
+      message: unreadable
+        ? '이 기기의 저장소에 있던 문서 데이터를 읽을 수 없어요. 예전 버전(v1.0·v1.1)으로 저장한 문서에서 생길 수 있는 문제예요. 원본 HTML 파일을 다시 추가해 주세요.'
+        : '저장된 문서의 내용이 비어 있어 표시할 수 없어요. 원본 HTML 파일을 다시 추가해 주세요.',
+      noDownload: !(res && res.text && res.text.length)
+    });
+    return;
+  }
+  await rafNext();
+  if (seq !== viewerLoadSeq) return;
+  const ok = await loadIntoFrame(res.text, seq);
+  if (seq !== viewerLoadSeq) return;
+  if (ok){
+    viewerLoadState = 'ready';
+    showViewerLoading(false);
+    hideViewerError();
+    schedulePillIdle();
+  } else {
+    showViewerError({
+      title: '문서를 화면에 표시하지 못했어요',
+      message: '브라우저가 이 문서를 표시하지 못했어요. 다시 시도하거나 원본을 다운로드해 확인해 주세요.'
+    });
+  }
+}
+
 async function openFile(id){
   const rec = fileById(id);
   if (!rec) return;
   currentViewerId = id;
-  const old = currentBlobUrl;
-  const url = URL.createObjectURL(blobFor(rec));
-  currentBlobUrl = url;
-  if (old) setTimeout(function(){ try { URL.revokeObjectURL(old); } catch (e) {} }, 120);
   el.viewer.hidden = false;
+  el.viewer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('viewer-open');
-  el.frame.src = url;
   resetPillCollapse();
   positionFloatBarForOpen();
   pillAnchor = pillEdgeAnchor();
-  schedulePillIdle();
   rec.lastOpenedAt = Date.now();
-  try { await idbPut('files', rec); } catch (e) {}
+  const saveMeta = (async function(){ try { await idbPut('files', rec); } catch (e) {} })();
   renderAll();
+  await renderCurrentViewer(rec);
+  await saveMeta;
+  schedulePillIdle();
 }
 function closeViewer(){
   if (el.viewer.hidden) return;
+  viewerLoadSeq++;
   el.viewer.hidden = true;
+  el.viewer.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('viewer-open');
-  el.frame.src = 'about:blank';
+  hideViewerError();
+  showViewerLoading(false);
+  try { el.frame.removeAttribute('srcdoc'); } catch (e) {}
+  try { el.frame.src = 'about:blank'; } catch (e) {}
   cleanupViewerUrl();
   resetPillCollapse();
+  viewerLoadState = 'idle';
   currentViewerId = null;
 }
 function reloadViewer(){
   if (currentViewerId == null) return;
   const rec = fileById(currentViewerId);
   if (!rec) return;
-  const old = currentBlobUrl;
-  const url = URL.createObjectURL(blobFor(rec));
-  currentBlobUrl = url;
-  el.frame.src = url;
   wakePill();
-  if (old) setTimeout(function(){ try { URL.revokeObjectURL(old); } catch (e) {} }, 900);
+  renderCurrentViewer(rec);
 }
 
 /* floating pill position + v1.1 auto-collapse */
@@ -2257,7 +2505,7 @@ let pillAnchor = 'right';
 function clearPillIdle(){ if (pillIdleTimer){ clearTimeout(pillIdleTimer); pillIdleTimer = null; } }
 function schedulePillIdle(){
   clearPillIdle();
-  if (el.viewer.hidden || !state.pillCollapse) return;
+  if (el.viewer.hidden || !state.pillCollapse || viewerLoadState === 'error' || viewerLoadState === 'loading') return;
   pillIdleTimer = setTimeout(function(){ collapsePill(); }, PILL_IDLE_MS);
 }
 function pillEdgeAnchor(){
@@ -2727,6 +2975,15 @@ function bindEvents(){
     if (suppressPillClick) return;
     if (currentViewerId != null) openEditModal(currentViewerId, true);
   });
+  /* v1.1.1: 로딩 실패 안내의 복구 버튼 */
+  if (el.viewerRetry) el.viewerRetry.addEventListener('click', function(){
+    if (currentViewerId == null) return;
+    const rec = fileById(currentViewerId);
+    if (rec) renderCurrentViewer(rec);
+  });
+  if (el.viewerDownload) el.viewerDownload.addEventListener('click', function(){
+    if (currentViewerId != null) downloadFile(currentViewerId);
+  });
   window.addEventListener('resize', function(){
     if (!el.viewer.hidden){
       const p = clampPos(pillState.x, pillState.y);
@@ -2775,6 +3032,13 @@ function cacheEls(){
     pillBack: $('#pillBack'),
     pillReload: $('#pillReload'),
     pillInfo: $('#pillInfo'),
+    viewerLoading: $('#viewerLoading'),
+    viewerLoadingText: $('#viewerLoadingText'),
+    viewerError: $('#viewerError'),
+    viewerErrorTitle: $('#viewerErrorTitle'),
+    viewerErrorMsg: $('#viewerErrorMsg'),
+    viewerRetry: $('#viewerRetry'),
+    viewerDownload: $('#viewerDownload'),
     fileInput: $('#fileInput'),
     restoreInput: $('#restoreInput'),
     lsImportInput: $('#lsImportInput'),
@@ -2801,8 +3065,22 @@ async function loadState(){
   /* v1.0 → v1.1 무손실 마이그레이션: v1.0 문서에 없던 필드만 기본값으로 채워 저장한다 */
   for (let i = 0; i < state.files.length; i++){
     const f = state.files[i];
-    if (normalizeFile(f)){
+    let dirty = normalizeFile(f);
+    /* v1.1.1: 예전 버전이 IDB에 Blob으로 저장한 본문을 읽을 수 있으면 HTML 문자열로 바꿔 다시 저장한다.
+       (WebKit에서 IDB Blob이 비거나 깨지는 문제 회피. 읽지 못하는 손상 Blob은 그대로 두고 열 때 안내한다.) */
+    if (f.blob instanceof Blob){
+      try { if (await blobRecordToText(f)) dirty = true; } catch (e) {}
+    }
+    if (dirty){
       try { await idbPut('files', f); } catch (e) {}
+    }
+  }
+  for (let i = 0; i < state.versions.length; i++){
+    const v = state.versions[i];
+    if (v.blob instanceof Blob){
+      try {
+        if (await blobRecordToText(v)) await idbPut('versions', v);
+      } catch (e) {}
     }
   }
   loadPrefs();
