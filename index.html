@@ -4,9 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="themeColorMeta" content="#eef1f6">
 <title>내 HTML 뷰어</title>
+<script>
+/* v1.1: 저장된 테마를 CSS 적용 전에 먼저 입혀 깜빡임을 막는다 */
+try {
+  var __hvPrefs = JSON.parse(localStorage.getItem('jhv.prefs') || 'null');
+  if (__hvPrefs && (__hvPrefs.theme === 'light' || __hvPrefs.theme === 'dark')) document.documentElement.setAttribute('data-theme', __hvPrefs.theme);
+} catch (e) {}
+</script>
 <meta name="description" content="오프라인 HTML 문서를 이 기기에만 저장해 여는 개인 뷰어. 서버 전송 0.">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-180.png">
@@ -17,7 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="HTML 뷰어">
 <style>
 :root{
-  color-scheme: light dark;
+  color-scheme: light;
   --sans: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --bg: #edf0f5;
   --surface: #ffffff;
@@ -43,12 +49,20 @@
   --chip-on-ink: #ffffff;
   --chip-on-cnt: #f3d98b;
   --bar-bg: #14263e;
+  --ok: #0f7a55;
+  --ok-soft: #e6f5ee;
+  --ok-line: #bfe3d2;
+  --blue: #2563eb;
+  --blue-soft: #e8f0fe;
+  --blue-line: #c3d7fb;
   --shadow-sm: 0 1px 2px rgba(15,29,48,.05), 0 1px 1px rgba(15,29,48,.03);
   --shadow-md: 0 2px 6px rgba(15,29,48,.05), 0 14px 30px -18px rgba(15,29,48,.28);
   --radius: 18px;
 }
+/* 다크 팔레트: 기기 설정(시스템) 또는 수동 다크(data-theme="dark") 양쪽에 동일 적용 */
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
     --bg: #0b1220;
     --surface: #121c2c;
     --surface-2: #172437;
@@ -73,9 +87,50 @@
     --chip-on-ink: #1a1503;
     --chip-on-cnt: #6b5210;
     --bar-bg: #1c2e49;
+    --ok: #5fd3a0;
+    --ok-soft: #12291f;
+    --ok-line: #1f4a37;
+    --blue: #7fb0ff;
+    --blue-soft: #13233c;
+    --blue-line: #223e66;
     --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
     --shadow-md: 0 10px 28px -14px rgba(0,0,0,.65);
   }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #121c2c;
+  --surface-2: #172437;
+  --surface-3: #1f3049;
+  --ink: #eaf0f8;
+  --ink-2: #c5d2e2;
+  --muted: #93a5bb;
+  --faint: #6a7f97;
+  --line: #223349;
+  --line-2: #1a293c;
+  --line-strong: #334964;
+  --gold: #e3bb4e;
+  --gold-soft: #2b2616;
+  --gold-line: #4a3f1c;
+  --gold-ink: #f0d078;
+  --danger: #ff7b6b;
+  --danger-soft: #2c1715;
+  --danger-line: #5e2d27;
+  --btn-bg: #e3bb4e;
+  --btn-ink: #1a1503;
+  --chip-on-bg: #e3bb4e;
+  --chip-on-ink: #1a1503;
+  --chip-on-cnt: #6b5210;
+  --bar-bg: #1c2e49;
+  --ok: #5fd3a0;
+  --ok-soft: #12291f;
+  --ok-line: #1f4a37;
+  --blue: #7fb0ff;
+  --blue-soft: #13233c;
+  --blue-line: #223e66;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+  --shadow-md: 0 10px 28px -14px rgba(0,0,0,.65);
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -99,7 +154,8 @@ h1,h2,h3,p{margin:0}
 .appbar{position:sticky; top:0; z-index:50; padding-top:env(safe-area-inset-top);
   background:rgba(255,255,255,.86); -webkit-backdrop-filter:saturate(1.5) blur(16px); backdrop-filter:saturate(1.5) blur(16px);
   border-bottom:1px solid var(--line);}
-@media (prefers-color-scheme: dark){ .appbar{background:rgba(13,22,36,.85);} }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .appbar{background:rgba(13,22,36,.85);} }
+:root[data-theme="dark"] .appbar{background:rgba(13,22,36,.85);}
 .appbar-in{max-width:1000px; margin:0 auto; padding:9px 16px; display:flex; align-items:center; gap:11px;}
 .brand-mark{width:40px; height:40px; flex:none; border-radius:11px; box-shadow:0 4px 12px -4px rgba(15,29,48,.55); display:block}
 .brand-text{min-width:0}
@@ -399,6 +455,99 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
 .pill-sep{width:1px; height:16px; background:rgba(255,255,255,.22); flex:none;}
 .pill-btn.pill-icon{width:34px; padding:0; font-size:17px; font-weight:700; line-height:1;}
 
+/* ───────── v1.1: appbar tools, theme, pin, versions, backup, localStorage, settings ───────── */
+.appbar-tools{margin-left:auto; display:flex; align-items:center; gap:6px; flex:none;}
+.app-icon{width:36px; height:36px; border-radius:11px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center; padding:0; box-shadow:var(--shadow-sm); flex:none;}
+.app-icon svg{width:18px; height:18px;}
+.app-icon:hover{border-color:var(--line-strong); color:var(--ink);}
+.app-icon[data-theme-mode="dark"]{color:var(--gold-ink);}
+.ver-tag{display:inline-block; font-size:10px; font-weight:800; color:var(--muted); background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:0 5px; margin-left:5px; vertical-align:2px; letter-spacing:0; font-variant-numeric:tabular-nums;}
+@media (max-width:420px){ .appbar-in{padding-left:12px; padding-right:12px; gap:8px;} .appbar-tools{gap:4px;} .app-icon{width:34px; height:34px;} }
+
+.mini-stats{display:flex; flex-wrap:wrap; align-items:center; gap:2px 0; margin:0 0 3px; font-size:11.5px; color:var(--muted); line-height:1.5;}
+.mini-stats .ms{display:inline; white-space:nowrap;}
+.mini-stats .ms b{color:var(--ink-2); font-weight:800; font-variant-numeric:tabular-nums;}
+.mini-stats .ms .ms-sub{color:var(--faint); font-weight:600;}
+.mini-stats .ms + .ms::before{content:''; display:inline-block; width:3px; height:3px; border-radius:50%; background:var(--faint); margin:0 6px; opacity:.7;}
+.mini-stats.all-zero{opacity:.75;}
+.storage-tools{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; padding-top:9px; border-top:1px solid var(--line-2);}
+.tool-btn{height:34px; padding:0 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); font-size:12px; font-weight:700; color:var(--ink-2); display:inline-flex; align-items:center; gap:5px; white-space:nowrap; flex:none;}
+.tool-btn svg{width:14px; height:14px; flex:none;}
+.tool-btn:hover{border-color:var(--gold); color:var(--gold-ink); background:var(--gold-soft);}
+.tool-btn[disabled]{opacity:.45; cursor:default;}
+
+.doc-top .card-tools{margin-left:auto; display:flex; align-items:center; gap:0; flex:none;}
+.doc-top .card-tools .star-btn{margin:-2px -5px -2px 0;}
+.pin-btn{width:30px; height:30px; border-radius:50%; border:none; background:transparent; color:var(--faint); display:inline-flex; align-items:center; justify-content:center; margin:-2px 0; flex:none; padding:0;}
+.pin-btn svg{width:18px; height:18px;}
+.pin-btn:hover{background:var(--surface-2); color:var(--gold);}
+.pin-btn[aria-pressed="true"]{color:var(--gold);}
+.doc-card.pinned{border-color:var(--gold-line);}
+.upd-badge{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:800; border-radius:6px; padding:1px 6px; white-space:nowrap; flex:none; font-variant-numeric:tabular-nums; border:1px solid var(--ok-line); color:var(--ok); background:var(--ok-soft);}
+.upd-badge.plus{border-color:var(--blue-line); color:var(--blue); background:var(--blue-soft);}
+.upd-badge.minus{border-color:var(--danger-line); color:var(--danger); background:var(--danger-soft);}
+
+.ver-section{margin-top:2px; padding:11px 12px; border-radius:13px; background:var(--surface-2); border:1px solid var(--line-2);}
+.ver-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px;}
+.ver-head > span{font-size:11.5px; font-weight:800; color:var(--ink-2);}
+.ver-head em{font-style:normal; font-weight:600; color:var(--faint); margin-left:4px;}
+.ver-list{display:flex; flex-direction:column; gap:6px;}
+.ver-empty{margin:0; font-size:12px; color:var(--faint); padding:4px 0; line-height:1.5;}
+.ver-row{display:flex; flex-direction:column; gap:6px; padding:9px 10px; border-radius:11px; background:var(--surface); border:1px solid var(--line);}
+.ver-main{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.ver-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.ver-top b{font-size:12.5px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums;}
+.ver-size{font-size:11.5px; color:var(--muted); font-weight:700; font-variant-numeric:tabular-nums;}
+.ver-memo{margin:0; font-size:12px; color:var(--ink-2); overflow-wrap:anywhere; line-height:1.45;}
+.ver-memo.none{color:var(--faint);}
+.ver-acts{display:flex; gap:6px; flex-wrap:wrap;}
+.ver-acts .mini-btn{flex:1 1 auto; height:30px;}
+.ver-confirm{width:100%;}
+.edit-link{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px; padding:9px 11px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line-2); font-size:12px; color:var(--muted);}
+.edit-link span{flex:1 1 120px; min-width:0; line-height:1.45;}
+
+.ls-sec{margin-top:11px;}
+.ls-sec-title{margin:0 0 6px; font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--gold-ink);}
+.ls-list{display:flex; flex-direction:column; gap:7px;}
+.ls-row{padding:9px 10px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line-2); display:flex; flex-direction:column; gap:5px; min-width:0;}
+.ls-key{font-size:12.5px; font-weight:800; color:var(--ink); overflow-wrap:anywhere; word-break:break-all;}
+.ls-meta{font-size:11px; color:var(--faint); font-weight:700; font-variant-numeric:tabular-nums;}
+.ls-prev{margin:0; font-size:11px; color:var(--muted); background:var(--surface); border:1px solid var(--line-2); border-radius:8px; padding:5px 7px; overflow-wrap:anywhere; word-break:break-all; line-height:1.45; max-height:56px; overflow:hidden;}
+.ls-acts{display:flex; gap:5px; flex-wrap:wrap;}
+.ls-acts .mini-btn{height:30px;}
+.ls-empty{padding:14px; text-align:center; font-size:12px; color:var(--faint); border:1px dashed var(--line); border-radius:12px; line-height:1.5;}
+
+.rs-sum{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:2px 0 10px;}
+.rs-sum div{padding:9px 10px; border-radius:11px; background:var(--surface-2); border:1px solid var(--line-2); min-width:0;}
+.rs-sum span{display:block; font-size:10.5px; font-weight:700; color:var(--faint);}
+.rs-sum b{font-size:13px; font-weight:800; color:var(--ink); overflow-wrap:anywhere; font-variant-numeric:tabular-nums;}
+.rs-opts{display:flex; flex-direction:column; gap:8px;}
+.rs-opt{display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding:11px 12px; border-radius:13px; border:1px solid var(--line); background:var(--surface); text-align:left; width:100%;}
+.rs-opt:hover{border-color:var(--gold);}
+.rs-opt .t{font-size:13.5px; font-weight:800; color:var(--ink);}
+.rs-opt .d{font-size:11.5px; color:var(--muted); line-height:1.5; font-weight:500;}
+.rs-opt .go{margin-top:4px;}
+.rs-confirm{padding:9px 10px; border-radius:11px; background:var(--danger-soft); border:1px solid var(--danger-line); font-size:12px; font-weight:700; color:var(--ink-2); display:flex; flex-wrap:wrap; gap:7px; align-items:center; width:100%;}
+.rs-confirm .msg{flex:1 1 150px; min-width:0; line-height:1.45;}
+
+.set-block{padding:11px 12px; border-radius:13px; background:var(--surface-2); border:1px solid var(--line-2); margin-bottom:9px;}
+.set-block h3{margin:0 0 4px; font-size:13px; font-weight:800; color:var(--ink);}
+.set-block .modal-note{margin:0 0 7px;}
+.seg{display:flex; gap:3px; padding:3px; border-radius:12px; border:1px solid var(--line); background:var(--surface);}
+.seg-btn{flex:1; height:36px; border:none; border-radius:9px; background:transparent; font-size:13px; font-weight:700; color:var(--muted); display:inline-flex; align-items:center; justify-content:center; gap:5px;}
+.seg-btn svg{width:15px; height:15px;}
+.seg-btn[aria-pressed="true"]{background:var(--surface-3); color:var(--ink);}
+.toggle-row{display:flex; width:100%; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:11px; border:1px solid var(--line); background:var(--surface); font-size:13px; font-weight:700; color:var(--ink);}
+.toggle-row b{font-size:11.5px; font-weight:800; color:var(--faint); padding:2px 7px; border-radius:999px; background:var(--surface-2);}
+.toggle-row[aria-pressed="true"] b{color:var(--gold-ink); background:var(--gold-soft);}
+
+.float-bar{transition:opacity .22s ease, height .18s ease, padding .18s ease, box-shadow .15s;}
+.float-bar.collapsed{opacity:.42; height:26px; padding:0 7px; box-shadow:0 4px 12px -6px rgba(5,12,24,.55);}
+.float-bar.collapsed .pill-btn, .float-bar.collapsed .pill-sep{display:none;}
+.pill-knob{display:none; align-items:center; justify-content:center; height:100%; padding:0 1px; font-size:10px; letter-spacing:1.5px; color:#f4f7fb;}
+.float-bar.collapsed .pill-knob{display:inline-flex;}
+.modal-root.over-viewer{z-index:1200;}
+
 .noscript{margin:20px; padding:14px; border-radius:12px; background:#fff7d6; border:1px solid #e8cf7a; font-size:13px; color:#5b4700;}
 </style>
 </head>
@@ -419,11 +568,17 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
         <path d="M21.4 13.6l-2.8 12.8" fill="none" stroke="#c9a227" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
       <div class="brand-text">
-        <h1>내 HTML 뷰어</h1>
+        <h1>내 HTML 뷰어<span class="ver-tag">v1.1</span></h1>
         <p class="privacy">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
           서버 전송 0 · 이 기기 안에서만 저장
         </p>
+      </div>
+      <div class="appbar-tools">
+        <button class="app-icon" id="themeBtn" type="button" aria-label="테마: 시스템" title="테마 바꾸기"></button>
+        <button class="app-icon" id="settingsBtn" type="button" aria-label="설정" title="설정">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -441,9 +596,15 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
         <span class="quota" id="quotaText">이 기기에만 저장됨</span>
       </div>
       <div class="size-bar" id="sizeBar" role="img" aria-label="저장된 문서 없음"></div>
+      <div class="mini-stats" id="miniStats" aria-live="polite"></div>
       <div class="storage-foot">
         <span class="bar-cap">문서별 용량 비율</span>
         <button class="link-danger" id="deleteAllBtn" type="button" disabled>전체 삭제</button>
+      </div>
+      <div class="storage-tools" role="group" aria-label="서재 백업과 저장값 관리">
+        <button class="tool-btn" id="backupBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>서재 백업</button>
+        <button class="tool-btn" id="restoreBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M5 19.5h14"/></svg>복원</button>
+        <button class="tool-btn" id="lsMgrBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>저장값 관리</button>
       </div>
       <div class="delete-all-box" id="deleteAllBox" hidden></div>
     </section>
@@ -489,7 +650,7 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
     <section id="library" class="library grid" aria-live="polite" aria-label="문서 목록"></section>
     <div id="emptyState" class="empty-state" hidden></div>
 
-    <footer class="foot-note">저장된 파일은 이 브라우저(이 기기)에만 남아요. 브라우저 데이터를 지우면 함께 사라지니 원본 파일을 따로 보관해 두세요.</footer>
+    <footer class="foot-note">저장된 파일은 이 브라우저(이 기기)에만 남아요. 브라우저 데이터를 지우면 함께 사라지니 원본 파일을 따로 보관해 두세요.<br>내 HTML 뷰어 v1.1</footer>
   </main>
 
   <div id="bulkBar" class="bulk-bar" role="region" aria-label="선택한 문서 일괄 작업" hidden></div>
@@ -518,10 +679,15 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
       <button id="pillBack" class="pill-btn" type="button">← 서재</button>
       <span class="pill-sep" aria-hidden="true"></span>
       <button id="pillReload" class="pill-btn pill-icon" type="button" aria-label="새로고침" title="새로고침">↻</button>
+      <span class="pill-sep" aria-hidden="true"></span>
+      <button id="pillInfo" class="pill-btn pill-icon" type="button" aria-label="메모·버전" title="메모·버전 기록">✎</button>
+      <span class="pill-knob" aria-hidden="true">•••</span>
     </div>
   </div>
 
   <input id="fileInput" type="file" accept=".html,.htm,text/html" multiple hidden>
+  <input id="restoreInput" type="file" accept=".json,application/json" hidden>
+  <input id="lsImportInput" type="file" accept=".json,application/json" hidden>
   <div id="safeProbe" class="safe-probe" aria-hidden="true"></div>
   <noscript><div class="noscript">이 앱을 쓰려면 브라우저에서 JavaScript를 허용해 주세요.</div></noscript>
 </div>
@@ -532,13 +698,19 @@ body.bulk-open .toast{bottom:calc(122px + env(safe-area-inset-bottom));}
 
 /* ════════════════════════ Constants & helpers ════════════════════════ */
 const DB_NAME = 'j-html-viewer';
-const DB_VER = 1;
+const DB_VER = 2;
 const LS_PREFS = 'jhv.prefs';
 const LS_PILL = 'jhv.floatBar';
 const PALETTE = ['#c9a227', '#2563eb', '#059669', '#7c3aed', '#e11d48', '#ea580c', '#0f766e', '#64748b'];
 const DEFAULT_FOLDERS = ['취미', '업무', '기타'];
 const SORT_VALUES = ['recent-open', 'recent-updated', 'name', 'size'];
+const THEME_VALUES = ['system', 'light', 'dark'];
 const MAX_FILE_BYTES = 80 * 1024 * 1024;
+const MAX_VERSIONS = 3;
+const PILL_IDLE_MS = 3000;
+const BACKUP_FORMAT = 'jhv-backup';
+const MAX_BACKUP_BYTES = 400 * 1024 * 1024;
+const THEME_META = {light: '#eef1f6', dark: '#0b1220'};
 
 const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -555,7 +727,15 @@ const ICONS = {
   plus: svg(16, '<path d="M12 5v14"/><path d="M5 12h14"/>', ' stroke-width="2.4"'),
   folder: svg(16, '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2v7.1a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   select: svg(14, '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>'),
-  file: svg(22, '<path d="M7 3.5h6.5L18.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5v5h5"/>', ' stroke-width="1.8"')
+  file: svg(22, '<path d="M7 3.5h6.5L18.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5v5h5"/>', ' stroke-width="1.8"'),
+  pin: svg(18, '<path d="M9.3 3.8h5.4l-.8 5 2.9 2.9h-4V17l-1 1.4-1-1.4v-5.3h-4l2.9-2.9z"/>', ' stroke-width="1.7"'),
+  pinFill: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M9.3 3.8h5.4l-.8 5 2.9 2.9h-4V17l-1 1.4-1-1.4v-5.3h-4l2.9-2.9z"/></svg>',
+  themeAuto: svg(18, '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>'),
+  sun: svg(18, '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2"/><path d="M12 19v2.2"/><path d="M2.8 12H5"/><path d="M19 12h2.2"/><path d="M5.5 5.5l1.6 1.6"/><path d="M16.9 16.9l1.6 1.6"/><path d="M18.5 5.5l-1.6 1.6"/><path d="M7.1 16.9l-1.6 1.6"/>'),
+  moon: svg(18, '<path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z"/>'),
+  backup: svg(14, '<path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>'),
+  upload: svg(14, '<path d="M12 15V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M5 19.5h14"/>'),
+  db: svg(14, '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>')
 };
 
 function esc(s){
@@ -601,6 +781,11 @@ function idbOpen(){
       if (!d.objectStoreNames.contains('files')) d.createObjectStore('files', {keyPath: 'id'});
       if (!d.objectStoreNames.contains('folders')) d.createObjectStore('folders', {keyPath: 'id'});
       if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', {keyPath: 'k'});
+      /* v1.1: 이전 버전 보관소 — v1.0 데이터(files/folders/meta)는 손대지 않고 새 스토어만 추가한다 */
+      if (!d.objectStoreNames.contains('versions')){
+        const vs = d.createObjectStore('versions', {keyPath: 'id'});
+        vs.createIndex('fileId', 'fileId', {unique: false});
+      }
     };
     rq.onsuccess = function(){ resolve(rq.result); };
     rq.onerror = function(){ reject(rq.error); };
@@ -665,7 +850,15 @@ const state = {
   deleteAllStep: 0,
   dupCand: null,
   dupMatches: [],
-  dupTargetId: null
+  dupTargetId: null,
+  versions: [],
+  theme: 'system',
+  pillCollapse: true,
+  verConfirmId: null,
+  lsConfirmKey: null,
+  lsImportKey: null,
+  pendingRestore: null,
+  restoreOverwriteStep: 0
 };
 const uploadQueue = [];
 let queueBusy = false;
@@ -712,7 +905,48 @@ function visibleFiles(){
   } else if (state.sort === 'size'){
     list.sort(function(a, b){ return (b.size || 0) - (a.size || 0); });
   }
+  /* v1.1: 상단 고정(Pin) 문서는 어떤 정렬에서도 맨 위 · 여러 개면 고정 시각 최신순 */
+  list.sort(function(a, b){
+    const pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
+    if (pa !== pb) return pb - pa;
+    if (pa && pb) return (b.pinnedAt || 0) - (a.pinnedAt || 0);
+    return 0;
+  });
   return list;
+}
+
+/* ════════════════════════ v1.1 helpers ════════════════════════ */
+function fmtDelta(n){
+  n = Number(n) || 0;
+  if (n === 0) return '±0 B';
+  return (n > 0 ? '+' : '−') + fmtSize(Math.abs(n));
+}
+function updatedInfo(f){
+  const r = f.lastReplace;
+  if (!r || !r.at) return null;
+  if (f.lastOpenedAt && f.lastOpenedAt >= r.at) return null;
+  if (Date.now() - r.at > 7 * 86400000) return null;
+  return r;
+}
+function normalizeFile(f){
+  let dirty = false;
+  if (typeof f.favorite !== 'boolean'){ f.favorite = !!f.favorite; dirty = true; }
+  if (f.version == null){ f.version = ''; dirty = true; }
+  if (f.memo == null){ f.memo = ''; dirty = true; }
+  if (f.folderId === undefined){ f.folderId = null; dirty = true; }
+  if (!f.addedAt){ f.addedAt = Date.now(); dirty = true; }
+  if (!f.modifiedAt){ f.modifiedAt = f.addedAt; dirty = true; }
+  if (f.lastOpenedAt === undefined){ f.lastOpenedAt = null; dirty = true; }
+  if (typeof f.pinned !== 'boolean'){ f.pinned = false; dirty = true; }
+  if (f.pinnedAt == null){ f.pinnedAt = 0; dirty = true; }
+  if (f.lastReplace === undefined){ f.lastReplace = null; dirty = true; }
+  return dirty;
+}
+function versionsOf(fileId){
+  return state.versions.filter(function(v){ return v.fileId === fileId; }).sort(function(a, b){ return (b.savedAt || 0) - (a.savedAt || 0); });
+}
+function totalVersionBytes(){
+  return state.versions.reduce(function(s, v){ return s + (v.size || 0); }, 0);
 }
 
 /* ════════════════════════ Toast ════════════════════════ */
@@ -760,7 +994,26 @@ function renderStorage(){
     bar.setAttribute('aria-label', '문서 ' + count + '개 · 총 ' + fmtSize(total) + ' 용량 비율');
   }
   el.deleteAllBtn.disabled = count === 0;
+  renderMiniStats();
   renderDeleteAllBox();
+}
+
+function renderMiniStats(){
+  const node = el.miniStats;
+  if (!node) return;
+  const all = state.files;
+  const pinned = all.filter(function(f){ return f.pinned; }).length;
+  const fav = all.filter(function(f){ return f.favorite; }).length;
+  const updated = all.filter(function(f){ return !!updatedInfo(f); }).length;
+  const vCount = state.versions.length;
+  const vBytes = totalVersionBytes();
+  const zero = !pinned && !fav && !updated && !vCount;
+  node.className = 'mini-stats' + (zero ? ' all-zero' : '');
+  node.innerHTML =
+    '<span class="ms">고정 <b>' + pinned + '</b></span> ' +
+    '<span class="ms">즐겨찾기 <b>' + fav + '</b></span> ' +
+    '<span class="ms">최근 교체 <b>' + updated + '</b></span> ' +
+    '<span class="ms">이전 버전 <b>' + vCount + '</b>개' + (vBytes ? ' <span class="ms-sub">· ' + fmtSize(vBytes) + '</span>' : '') + '</span>';
 }
 
 function renderDeleteAllBox(){
@@ -822,22 +1075,32 @@ function cardHTML(f){
   const folder = folderById(f.folderId);
   const sel = state.selected.has(f.id);
   const showConfirm = state.confirmDeleteId === f.id;
+  const upd = updatedInfo(f);
+  const verCount = versionsOf(f.id).length;
   const meta = ['<span class="sz">' + fmtSize(f.size) + '</span>', '<span>추가 ' + fmtDate(f.addedAt) + '</span>'];
   if (f.modifiedAt && f.addedAt && Math.floor(f.modifiedAt / 60000) !== Math.floor(f.addedAt / 60000)){
     meta.push('<span>수정 ' + fmtDate(f.modifiedAt) + '</span>');
   }
   if (f.lastOpenedAt) meta.push('<span>열람 ' + fmtDate(f.lastOpenedAt) + '</span>');
+  if (verCount) meta.push('<span>이전 버전 ' + verCount + '</span>');
   const folderTag = folder
     ? '<span class="folder-tag"><span class="dot" style="background:' + folder.color + '"></span>' + esc(folder.name) + '</span>'
     : '<span class="folder-tag unfiled"><span class="dot"></span>미분류</span>';
-  const tags = (f.version || f.memo)
-    ? '<div class="doc-tags">' + (f.version ? '<span class="ver-badge">' + esc(f.version) + '</span>' : '') + (f.memo ? '<span class="doc-memo">' + esc(f.memo) + '</span>' : '') + '</div>'
+  const updCls = upd ? (upd.delta > 0 ? ' plus' : (upd.delta < 0 ? ' minus' : '')) : '';
+  const updBadge = upd
+    ? '<span class="upd-badge' + updCls + '" title="이전 버전 대비 용량 변화">업데이트됨 ' + fmtDelta(upd.delta) + '</span>'
     : '';
-  return '<article class="doc-card' + (sel ? ' selected' : '') + '" data-id="' + esc(f.id) + '" tabindex="0" aria-label="' + esc(f.title) + '">' +
+  const tags = (f.version || f.memo || updBadge)
+    ? '<div class="doc-tags">' + updBadge + (f.version ? '<span class="ver-badge">' + esc(f.version) + '</span>' : '') + (f.memo ? '<span class="doc-memo">' + esc(f.memo) + '</span>' : '') + '</div>'
+    : '';
+  return '<article class="doc-card' + (sel ? ' selected' : '') + (f.pinned ? ' pinned' : '') + '" data-id="' + esc(f.id) + '" tabindex="0" aria-label="' + esc(f.title) + '">' +
     '<div class="doc-top">' +
       '<button class="sel-box" type="button" data-act="select" aria-label="문서 선택" aria-pressed="' + (sel ? 'true' : 'false') + '">' + ICONS.check + '</button>' +
       folderTag +
-      '<button class="star-btn" type="button" data-act="star" aria-label="즐겨찾기" aria-pressed="' + (f.favorite ? 'true' : 'false') + '">' + (f.favorite ? ICONS.starFill : ICONS.star) + '</button>' +
+      '<div class="card-tools">' +
+        '<button class="pin-btn" type="button" data-act="pin" aria-label="상단 고정" title="상단 고정" aria-pressed="' + (f.pinned ? 'true' : 'false') + '">' + (f.pinned ? ICONS.pinFill : ICONS.pin) + '</button>' +
+        '<button class="star-btn" type="button" data-act="star" aria-label="즐겨찾기" aria-pressed="' + (f.favorite ? 'true' : 'false') + '">' + (f.favorite ? ICONS.starFill : ICONS.star) + '</button>' +
+      '</div>' +
     '</div>' +
     '<div class="doc-main">' +
       '<h3 class="doc-title">' + esc(f.title) + '</h3>' + tags +
@@ -916,7 +1179,7 @@ function renderBulkBar(){
 
 /* ════════════════════════ Preferences ════════════════════════ */
 function savePrefs(){
-  try { localStorage.setItem(LS_PREFS, JSON.stringify({sort: state.sort, view: state.view})); } catch (e) {}
+  try { localStorage.setItem(LS_PREFS, JSON.stringify({sort: state.sort, view: state.view, theme: state.theme, pillCollapse: state.pillCollapse})); } catch (e) {}
 }
 function loadPrefs(){
   try {
@@ -924,8 +1187,44 @@ function loadPrefs(){
     if (p){
       if (SORT_VALUES.indexOf(p.sort) !== -1) state.sort = p.sort;
       if (p.view === 'grid' || p.view === 'list') state.view = p.view;
+      if (THEME_VALUES.indexOf(p.theme) !== -1) state.theme = p.theme;
+      if (typeof p.pillCollapse === 'boolean') state.pillCollapse = p.pillCollapse;
     }
   } catch (e) {}
+}
+
+/* ════════════════════════ Theme (system → light → dark) ════════════════════════ */
+let themeMedia = null;
+const THEME_LABELS = {system: '시스템', light: '라이트', dark: '다크'};
+function effectiveTheme(t){
+  if (t === 'light' || t === 'dark') return t;
+  try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; }
+}
+function applyTheme(t){
+  if (THEME_VALUES.indexOf(t) === -1) t = 'system';
+  state.theme = t;
+  const root = document.documentElement;
+  if (t === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
+  const eff = effectiveTheme(t);
+  const meta = document.getElementById('themeColorMeta');
+  if (meta) meta.setAttribute('content', THEME_META[eff]);
+  const btn = el.themeBtn;
+  if (btn){
+    btn.innerHTML = t === 'light' ? ICONS.sun : (t === 'dark' ? ICONS.moon : ICONS.themeAuto);
+    btn.dataset.themeMode = t;
+    btn.setAttribute('aria-label', '테마: ' + THEME_LABELS[t] + ' (누르면 다음 테마)');
+    btn.title = '테마: ' + THEME_LABELS[t];
+  }
+}
+function setTheme(t){
+  applyTheme(t);
+  savePrefs();
+  if (modalType === 'settings') el.modalBody.innerHTML = settingsModalHTML();
+}
+function cycleTheme(){
+  const i = THEME_VALUES.indexOf(state.theme);
+  setTheme(THEME_VALUES[(i + 1) % THEME_VALUES.length]);
+  showToast('테마: ' + THEME_LABELS[state.theme]);
 }
 
 /* ════════════════════════ Modal core ════════════════════════ */
@@ -936,6 +1235,7 @@ function openModal(type, title, html){
   el.modalTitle.textContent = title;
   el.modalBody.innerHTML = html;
   el.modal.hidden = false;
+  el.modal.classList.toggle('over-viewer', !el.viewer.hidden);
   document.body.classList.add('modal-open');
   try { el.modalCard.focus({preventScroll: true}); } catch (e) {}
 }
@@ -945,6 +1245,7 @@ function closeModal(){
   el.modalBody.innerHTML = '';
   el.modalCard.dataset.modal = '';
   modalType = null;
+  el.modal.classList.remove('over-viewer');
   document.body.classList.remove('modal-open');
   if (lastFocus && lastFocus.isConnected){ try { lastFocus.focus({preventScroll: true}); } catch (e) {} }
   lastFocus = null;
@@ -1051,18 +1352,93 @@ async function addNewFile(cand, opts){
   return rec;
 }
 
-async function replaceFileContent(existing, cand){
+async function replaceFileContent(existing, cand, memo){
   const now = Date.now();
+  const prevSize = existing.size || 0;
   const wasAutoTitle = !existing.title || existing.title === existing.autoTitle;
+  /* v1.1: 직전 본문을 버리지 않고 이전 버전(문서당 최대 3개)으로 보관 */
+  await pushVersion(existing, String(memo || '').trim().slice(0, 80));
   existing.autoTitle = cand.autoTitle;
   if (wasAutoTitle) existing.title = cand.autoTitle;
   existing.blob = new Blob([cand.text], {type: 'text/html;charset=utf-8'});
   existing.size = cand.size;
   existing.modifiedAt = now;
+  existing.lastReplace = {at: now, delta: cand.size - prevSize};
   await idbPut('files', existing);
+  await pruneVersions(existing.id);
   renderAll();
   updateQuota();
-  showToast('새 버전으로 교체했어요');
+  showToast('새 버전으로 교체했어요 · 이전 버전 ' + versionsOf(existing.id).length + '개 보관');
+}
+
+/* ════════════════════════ Previous versions (v1.1) ════════════════════════ */
+async function pushVersion(file, memo){
+  const rec = {
+    id: newId(),
+    fileId: file.id,
+    filename: file.filename || '',
+    title: file.title || '',
+    version: file.version || '',
+    blob: blobFor(file),
+    size: file.size || 0,
+    savedAt: Date.now(),
+    memo: memo || ''
+  };
+  await idbPut('versions', rec);
+  state.versions.push(rec);
+  return rec;
+}
+async function pruneVersions(fileId){
+  const list = versionsOf(fileId);
+  const extra = list.slice(MAX_VERSIONS);
+  for (let i = 0; i < extra.length; i++){
+    await idbDel('versions', extra[i].id);
+    state.versions = state.versions.filter(function(v){ return v.id !== extra[i].id; });
+  }
+}
+async function deleteVersionsOf(fileId){
+  const ids = state.versions.filter(function(v){ return v.fileId === fileId; }).map(function(v){ return v.id; });
+  for (let i = 0; i < ids.length; i++) await idbDel('versions', ids[i]);
+  if (ids.length) state.versions = state.versions.filter(function(v){ return v.fileId !== fileId; });
+}
+async function deleteVersion(vid){
+  const v = state.versions.find(function(x){ return x.id === vid; });
+  if (!v) return;
+  await idbDel('versions', vid);
+  state.versions = state.versions.filter(function(x){ return x.id !== vid; });
+  state.verConfirmId = null;
+  renderAll();
+  refreshEditVersions(v.fileId);
+  showToast('이전 버전을 삭제했어요');
+}
+async function rollbackVersion(vid){
+  const v = state.versions.find(function(x){ return x.id === vid; });
+  if (!v) return;
+  const f = fileById(v.fileId);
+  if (!f) return;
+  const now = Date.now();
+  const curSize = f.size || 0;
+  /* 지금 본문도 자동 백업해 안전하게 롤백 */
+  const auto = {
+    id: newId(), fileId: f.id, filename: f.filename || '', title: f.title || '', version: f.version || '',
+    blob: blobFor(f), size: curSize, savedAt: now, memo: '되돌리기 전 자동 백업'
+  };
+  await idbPut('versions', auto);
+  state.versions.push(auto);
+  await idbDel('versions', v.id);
+  state.versions = state.versions.filter(function(x){ return x.id !== v.id; });
+  f.blob = blobFor(v);
+  f.size = v.size || 0;
+  f.modifiedAt = now;
+  f.lastReplace = {at: now, delta: (v.size || 0) - curSize};
+  await idbPut('files', f);
+  await pruneVersions(f.id);
+  state.verConfirmId = null;
+  if (!el.viewer.hidden && currentViewerId === f.id) reloadViewer();
+  renderAll();
+  updateQuota();
+  refreshEditVersions(f.id);
+  showToast('이전 버전으로 되돌렸어요 · 지금 본문은 자동 백업됨');
 }
 
 function showDuplicateModal(){
@@ -1086,6 +1462,8 @@ function showDuplicateModal(){
     '</div>' +
     '<p class="dup-choice-label">' + (matches.length > 1 ? '같은 파일명의 기존 항목 중 교체할 항목을 골라 주세요' : '같은 파일명이 이미 저장되어 있어요') + '</p>' +
     '<div class="dup-list">' + items + '</div>' +
+    '<label class="field dup-memo-field"><span>변경 메모 <em>선택 · 한 줄</em></span>' +
+      '<input id="dupMemo" type="text" maxlength="80" placeholder="예: v1.2 관계도 3명 추가" autocomplete="off"></label>' +
     '<div class="dup-actions">' +
       '<button class="btn btn-primary" type="button" data-act="dup-replace">새 버전으로 교체</button>' +
       '<div class="row2">' +
@@ -1093,11 +1471,11 @@ function showDuplicateModal(){
         '<button class="btn btn-ghost" type="button" data-act="dup-skip">건너뛰기</button>' +
       '</div>' +
     '</div>' +
-    '<p class="modal-note">\'새 버전으로 교체\'는 내용만 새 파일로 바꾸고 폴더·즐겨찾기·버전·메모는 그대로 둡니다.</p>';
+    '<p class="modal-note">\'새 버전으로 교체\'는 내용만 새 파일로 바꾸고 폴더·즐겨찾기·버전·메모는 그대로 둡니다.<br>직전 본문은 「버전 기록」(문서당 최대 3개)에 보관되고, 작성한 변경 메모도 함께 남아요.</p>';
   openModal('duplicate', '같은 파일이 이미 있어요', html);
 }
 
-function resolveDuplicate(action, targetId){
+function resolveDuplicate(action, targetId, memo){
   const cand = state.dupCand;
   if (!cand){ closeModal(); return; }
   const matches = state.dupMatches;
@@ -1108,7 +1486,7 @@ function resolveDuplicate(action, targetId){
   closeModal();
   (async function(){
     try {
-      if (action === 'replace' && target) await replaceFileContent(target, cand);
+      if (action === 'replace' && target) await replaceFileContent(target, cand, memo);
       else if (action === 'copy') await addNewFile(cand, {});
       else showToast('건너뛰었어요');
     } catch (err){
@@ -1127,9 +1505,19 @@ async function toggleFavorite(id){
   renderAll();
   showToast(f.favorite ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요');
 }
+async function togglePin(id){
+  const f = fileById(id);
+  if (!f) return;
+  f.pinned = !f.pinned;
+  f.pinnedAt = f.pinned ? Date.now() : 0;
+  await idbPut('files', f);
+  renderAll();
+  showToast(f.pinned ? '상단에 고정했어요' : '상단 고정을 풀었어요');
+}
 
 async function deleteFile(id){
   await idbDel('files', id);
+  await deleteVersionsOf(id);
   state.files = state.files.filter(function(f){ return f.id !== id; });
   state.selected.delete(id);
   if (state.confirmDeleteId === id) state.confirmDeleteId = null;
@@ -1153,11 +1541,49 @@ function downloadFile(id){
   showToast('원본을 내려받았어요 · ' + f.filename);
 }
 
-/* ════════════════════════ Edit modal (title / version / folder / memo) ════════════════════════ */
-function openEditModal(id){
+/* ════════════════════════ Edit modal (title / version / folder / memo + 버전 기록 + 저장값 관리) ════════════════════════ */
+function versionListHTML(fileId){
+  const list = versionsOf(fileId);
+  if (!list.length) return '<p class="ver-empty">아직 이전 버전이 없어요. 같은 파일명을 「새 버전으로 교체」하면 직전 본문이 여기에 최대 3개까지 보관돼요.</p>';
+  return list.map(function(v){
+    const conf = state.verConfirmId === v.id;
+    return '<div class="ver-row" data-vid="' + esc(v.id) + '">' +
+      '<div class="ver-main">' +
+        '<div class="ver-top"><b>' + fmtDateTime(v.savedAt) + '</b>' +
+          (v.version ? '<span class="ver-badge">' + esc(v.version) + '</span>' : '') +
+          '<span class="ver-size">' + fmtSize(v.size) + '</span>' +
+        '</div>' +
+        (v.memo ? '<p class="ver-memo">' + esc(v.memo) + '</p>' : '<p class="ver-memo none">메모 없음</p>') +
+      '</div>' +
+      '<div class="ver-acts">' +
+        '<button class="mini-btn" type="button" data-act="ver-rollback">이 버전으로 되돌리기</button>' +
+        '<button class="mini-btn danger" type="button" data-act="ver-delete">삭제</button>' +
+      '</div>' +
+      (conf ? '<div class="folder-confirm ver-confirm"><span class="msg">이 이전 버전을 삭제할까요?</span>' +
+        '<button class="mini-btn" type="button" data-act="ver-delete-cancel">취소</button>' +
+        '<button class="mini-btn danger" type="button" data-act="ver-delete-ok">삭제</button></div>' : '') +
+    '</div>';
+  }).join('');
+}
+function versionSectionHTML(fileId){
+  return '<div class="ver-section">' +
+    '<div class="ver-head"><span>버전 기록<em>이전 버전 최대 3개 보관</em></span></div>' +
+    '<div class="ver-list" id="editVersions">' + versionListHTML(fileId) + '</div>' +
+  '</div>';
+}
+function refreshEditVersions(fileId){
+  if (modalType !== 'edit') return;
+  const box = document.getElementById('editVersions');
+  if (box) box.innerHTML = versionListHTML(fileId);
+  const sz = document.getElementById('editMetaSize');
+  const f = fileById(fileId);
+  if (sz && f) sz.textContent = fmtSize(f.size);
+}
+function openEditModal(id, fromViewer){
   const f = fileById(id);
   if (!f) return;
   editFileId = id;
+  state.verConfirmId = null;
   const opts = '<option value="">미분류</option>' + state.folders.map(function(x){
     return '<option value="' + esc(x.id) + '"' + (f.folderId === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>';
   }).join('');
@@ -1172,11 +1598,14 @@ function openEditModal(id){
       '<p class="form-err" id="editErr" hidden></p>' +
       '<div class="meta-grid">' +
         '<div class="wide"><span>파일명</span><b>' + esc(f.filename) + '</b></div>' +
-        '<div><span>용량</span><b>' + fmtSize(f.size) + '</b></div>' +
+        '<div><span>용량</span><b id="editMetaSize">' + fmtSize(f.size) + '</b></div>' +
         '<div><span>추가한 날</span><b>' + fmtDateTime(f.addedAt) + '</b></div>' +
         '<div><span>수정·교체한 날</span><b>' + fmtDateTime(f.modifiedAt) + '</b></div>' +
         '<div><span>마지막으로 연 날</span><b>' + (f.lastOpenedAt ? fmtDateTime(f.lastOpenedAt) : '아직 열지 않음') + '</b></div>' +
       '</div>' +
+      versionSectionHTML(f.id) +
+      '<div class="edit-link"><span>이 문서가 쓰는 저장값(localStorage) 보기·내보내기·초기화</span>' +
+        '<button class="tool-btn" type="button" data-act="open-ls">' + ICONS.db + ' 저장값 관리</button></div>' +
       '<div class="modal-actions">' +
         '<button type="button" class="btn btn-ghost" data-close-modal>취소</button>' +
         '<button type="submit" class="btn btn-primary" data-act="save-edit">저장</button>' +
@@ -1383,6 +1812,7 @@ async function bulkDeleteSelected(){
   if (!ids.length) return;
   for (let i = 0; i < ids.length; i++){
     await idbDel('files', ids[i]);
+    await deleteVersionsOf(ids[i]);
     if (state.confirmDeleteId === ids[i]) state.confirmDeleteId = null;
   }
   state.files = state.files.filter(function(f){ return ids.indexOf(f.id) === -1; });
@@ -1398,7 +1828,9 @@ async function deleteAllFiles(){
   const n = state.files.length;
   if (!n) return;
   await idbClear('files');
+  await idbClear('versions');
   state.files = [];
+  state.versions = [];
   state.deleteAllStep = 0;
   state.selectMode = false;
   state.selected.clear();
@@ -1408,6 +1840,336 @@ async function deleteAllFiles(){
   updateQuota();
   showToast('문서 ' + n + '개를 모두 삭제했어요');
 }
+
+/* ════════════════════════ Whole-library backup / restore (.json) — v1.1 ════════════════════════ */
+function blobToBase64(blob){
+  return new Promise(function(res, rej){
+    try {
+      const fr = new FileReader();
+      fr.onload = function(){ const s = String(fr.result || ''); const i = s.indexOf(','); res(i >= 0 ? s.slice(i + 1) : s); };
+      fr.onerror = function(){ rej(fr.error || new Error('read failed')); };
+      fr.readAsDataURL(blob instanceof Blob ? blob : new Blob([blob], {type: 'text/html;charset=utf-8'}));
+    } catch (e){ rej(e); }
+  });
+}
+function base64ToBlob(b64, type){
+  const bin = atob(String(b64 || ''));
+  const len = bin.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type: type || 'text/html;charset=utf-8'});
+}
+function lsSnapshot(){
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k == null) continue;
+      out[k] = localStorage.getItem(k);
+    }
+  } catch (e) {}
+  return out;
+}
+function tsFileStamp(ts){
+  const d = new Date(ts || Date.now()), p = function(n){ return String(n).padStart(2, '0'); };
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+async function buildBackup(){
+  const files = [];
+  for (let i = 0; i < state.files.length; i++){
+    const f = state.files[i];
+    const b = blobFor(f);
+    files.push({
+      id: f.id, filename: f.filename, title: f.title, autoTitle: f.autoTitle,
+      version: f.version || '', memo: f.memo || '', folderId: f.folderId || null,
+      favorite: !!f.favorite, pinned: !!f.pinned, pinnedAt: f.pinnedAt || 0,
+      size: f.size || 0, addedAt: f.addedAt || 0, modifiedAt: f.modifiedAt || 0,
+      lastOpenedAt: f.lastOpenedAt || null, lastReplace: f.lastReplace || null,
+      blobType: (b && b.type) || 'text/html;charset=utf-8', blobB64: await blobToBase64(b)
+    });
+  }
+  const versions = [];
+  const sortedV = state.versions.slice().sort(function(a, b){ return (a.savedAt || 0) - (b.savedAt || 0); });
+  for (let i = 0; i < sortedV.length; i++){
+    const v = sortedV[i];
+    const b = blobFor(v);
+    versions.push({
+      id: v.id, fileId: v.fileId, filename: v.filename || '', title: v.title || '', version: v.version || '',
+      size: v.size || 0, savedAt: v.savedAt || 0, memo: v.memo || '',
+      blobType: (b && b.type) || 'text/html;charset=utf-8', blobB64: await blobToBase64(b)
+    });
+  }
+  const meta = await idbGetAll('meta');
+  return {
+    format: BACKUP_FORMAT, formatVersion: 1, app: 'j-html-viewer', appVersion: '1.1',
+    exportedAt: Date.now(), folders: state.folders, files: files, versions: versions, meta: meta,
+    localStorage: lsSnapshot()
+  };
+}
+async function exportBackup(){
+  const btn = el.backupBtn;
+  if (btn) btn.disabled = true;
+  showToast('서재 백업 파일을 만드는 중…');
+  try {
+    const data = await buildBackup();
+    const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'j-html-viewer-backup-' + tsFileStamp(data.exportedAt) + '.json';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+    showToast('서재 백업 완료 · 문서 ' + data.files.length + '개 · 저장값 ' + Object.keys(data.localStorage).length + '개 (' + fmtSize(blob.size) + ')');
+  } catch (e){
+    showToast('백업 파일을 만들지 못했어요');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+function validateBackup(obj){
+  if (!obj || typeof obj !== 'object') return '백업 파일 형식이 아니에요.';
+  if (obj.format !== BACKUP_FORMAT) return '내 HTML 뷰어 백업 파일(.json)이 아니에요.';
+  if (!Array.isArray(obj.files) || !Array.isArray(obj.folders)) return '백업 내용이 손상됐어요 (문서·폴더 목록 없음).';
+  return '';
+}
+async function handleRestoreFile(file){
+  if (!file) return;
+  if (file.size > MAX_BACKUP_BYTES){ showToast('백업 파일이 너무 커요 (최대 400MB)'); return; }
+  let text;
+  try { text = await file.text(); } catch (e){ showToast('백업 파일을 읽지 못했어요'); return; }
+  let obj;
+  try { obj = JSON.parse(text); } catch (e){ showToast('JSON 파일을 읽을 수 없어요 · 형식을 확인해 주세요'); return; }
+  const err = validateBackup(obj);
+  if (err){ showToast(err); return; }
+  state.pendingRestore = obj;
+  state.restoreOverwriteStep = 0;
+  showRestoreModal();
+}
+function restoreSummary(data){
+  const fBytes = data.files.reduce(function(s, f){ return s + (Number(f.size) || 0); }, 0);
+  const vers = Array.isArray(data.versions) ? data.versions : [];
+  const vBytes = vers.reduce(function(s, v){ return s + (Number(v.size) || 0); }, 0);
+  const ls = data.localStorage && typeof data.localStorage === 'object' ? data.localStorage : {};
+  return { fCount: data.files.length, fBytes: fBytes, folderCount: data.folders.length, vCount: vers.length, vBytes: vBytes, lsKeys: Object.keys(ls) };
+}
+function showRestoreModal(){
+  const data = state.pendingRestore;
+  if (!data) return;
+  const s = restoreSummary(data);
+  const curF = state.files.length, curV = state.versions.length, curLs = Object.keys(lsSnapshot()).length;
+  const html =
+    '<p class="modal-note" style="margin:0 0 8px">백업 파일을 확인했어요 · ' + fmtDateTime(data.exportedAt) + ' 저장분</p>' +
+    '<div class="rs-sum">' +
+      '<div><span>문서</span><b>' + s.fCount + '개 · ' + fmtSize(s.fBytes) + '</b></div>' +
+      '<div><span>폴더</span><b>' + s.folderCount + '개</b></div>' +
+      '<div><span>이전 버전</span><b>' + s.vCount + '개 · ' + fmtSize(s.vBytes) + '</b></div>' +
+      '<div><span>저장값(localStorage)</span><b>' + s.lsKeys.length + '개</b></div>' +
+    '</div>' +
+    '<div class="rs-opts">' +
+      '<button class="rs-opt" type="button" data-act="restore-merge"><span class="t">기존 서재에 병합</span>' +
+        '<span class="d">지금 서재(문서 ' + curF + '개 · 이전 버전 ' + curV + '개 · 저장값 ' + curLs + '개)는 그대로 두고, 백업의 항목을 더하거나 같은 항목은 백업 내용으로 덮어써요.</span>' +
+        '<span class="btn btn-primary btn-sm go">병합해서 복원</span></button>' +
+      '<button class="rs-opt" type="button" data-act="restore-overwrite"><span class="t">덮어쓰기 (전체 교체)</span>' +
+        '<span class="d">지금 문서·폴더·이전 버전·저장값을 모두 지우고 백업 시점 그대로 되돌려요.</span>' +
+        '<span class="btn btn-ghost btn-sm go">덮어쓰기 준비</span></button>' +
+    '</div>' +
+    '<div id="restoreConfirm" hidden></div>' +
+    '<div class="modal-actions" style="margin-top:10px"><button type="button" class="btn btn-ghost" data-close-modal>닫기</button></div>';
+  openModal('restore', '서재 복원', html);
+}
+function showRestoreOverwriteConfirm(){
+  const box = document.getElementById('restoreConfirm');
+  if (!box) return;
+  box.hidden = false;
+  box.innerHTML = '<div class="rs-confirm"><span class="msg"><b>정말 덮어쓸까요?</b> 지금 서재의 문서 ' + state.files.length + '개 · 폴더 ' + state.folders.length + '개 · 이전 버전 ' + state.versions.length + '개 · 저장값이 모두 백업 내용으로 바뀌고 되돌릴 수 없어요.</span>' +
+    '<button class="mini-btn" type="button" data-act="restore-overwrite-cancel">취소</button>' +
+    '<button class="mini-btn danger" type="button" data-act="restore-overwrite-ok">덮어쓰기 실행</button></div>';
+  try { box.scrollIntoView({block: 'nearest'}); } catch (e) {}
+}
+function folderForRestore(f){
+  return {id: f.id, name: f.name, color: f.color, order: f.order || 0, createdAt: f.createdAt || Date.now()};
+}
+function fileForRestore(f){
+  const rec = {
+    id: f.id, filename: f.filename || 'document.html', title: f.title || '', autoTitle: f.autoTitle || f.title || '',
+    version: f.version || '', memo: f.memo || '', folderId: f.folderId || null,
+    favorite: !!f.favorite, pinned: !!f.pinned, pinnedAt: f.pinnedAt || 0,
+    blob: base64ToBlob(f.blobB64, f.blobType || 'text/html;charset=utf-8'),
+    size: Number(f.size) || 0, addedAt: f.addedAt || Date.now(), modifiedAt: f.modifiedAt || f.addedAt || Date.now(),
+    lastOpenedAt: f.lastOpenedAt || null, lastReplace: f.lastReplace || null
+  };
+  normalizeFile(rec);
+  return rec;
+}
+function versionForRestore(v){
+  return {
+    id: v.id, fileId: v.fileId, filename: v.filename || '', title: v.title || '', version: v.version || '',
+    blob: base64ToBlob(v.blobB64, v.blobType || 'text/html;charset=utf-8'),
+    size: Number(v.size) || 0, savedAt: v.savedAt || Date.now(), memo: v.memo || ''
+  };
+}
+async function applyRestore(mode){
+  const data = state.pendingRestore;
+  if (!data) return;
+  try {
+    if (mode === 'overwrite'){
+      await idbClear('files'); await idbClear('folders'); await idbClear('versions'); await idbClear('meta');
+    }
+    for (let i = 0; i < data.folders.length; i++){
+      const fo = data.folders[i];
+      if (!fo || !fo.id || !fo.name) continue;
+      await idbPut('folders', folderForRestore(fo));
+    }
+    for (let i = 0; i < data.files.length; i++){
+      const f = data.files[i];
+      if (!f || !f.id) continue;
+      await idbPut('files', fileForRestore(f));
+    }
+    const vers = Array.isArray(data.versions) ? data.versions : [];
+    for (let i = 0; i < vers.length; i++){
+      const v = vers[i];
+      if (!v || !v.id || !v.fileId) continue;
+      await idbPut('versions', versionForRestore(v));
+    }
+    if (Array.isArray(data.meta)){
+      for (let i = 0; i < data.meta.length; i++){
+        if (data.meta[i] && data.meta[i].k) await idbPut('meta', data.meta[i]);
+      }
+    }
+    const ls = data.localStorage && typeof data.localStorage === 'object' ? data.localStorage : {};
+    const lsKeys = Object.keys(ls);
+    if (mode === 'overwrite'){ try { localStorage.clear(); } catch (e) {} }
+    for (let i = 0; i < lsKeys.length; i++){
+      try { localStorage.setItem(lsKeys[i], ls[lsKeys[i]] == null ? '' : String(ls[lsKeys[i]])); } catch (e) {}
+    }
+    state.pendingRestore = null;
+    state.restoreOverwriteStep = 0;
+    closeModal();
+    await loadState();
+    applyTheme(state.theme);
+    exitSelectMode();
+    renderAll();
+    updateQuota();
+    showToast('서재를 복원했어요 · 문서 ' + state.files.length + '개 · 이전 버전 ' + state.versions.length + '개 · 저장값 ' + lsKeys.length + '개');
+  } catch (e){
+    showToast('복원에 실패했어요 · 백업 파일을 확인해 주세요');
+  }
+}
+
+/* ════════════════════════ Document localStorage manager (v1.1) ════════════════════════ */
+function lsByteLen(s){ try { return new Blob([String(s)]).size; } catch (e) { return String(s).length; } }
+function lsEntries(){
+  const viewer = [], docs = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k == null) continue;
+      const v = localStorage.getItem(k) || '';
+      const item = {key: k, size: lsByteLen(v), value: v};
+      if (k.indexOf('jhv.') === 0) viewer.push(item); else docs.push(item);
+    }
+  } catch (e) {}
+  viewer.sort(function(a, b){ return a.key.localeCompare(b.key); });
+  docs.sort(function(a, b){ return b.size - a.size; });
+  return {viewer: viewer, docs: docs};
+}
+function lsRowHTML(item){
+  const conf = state.lsConfirmKey === item.key;
+  const preview = item.value.length > 160 ? item.value.slice(0, 160) + '…' : item.value;
+  return '<div class="ls-row" data-lskey="' + esc(item.key) + '">' +
+    '<div class="ls-key">' + esc(item.key) + '</div>' +
+    '<div class="ls-meta">' + fmtSize(item.size) + ' · ' + item.value.length.toLocaleString('ko-KR') + '자</div>' +
+    '<p class="ls-prev">' + (preview ? esc(preview) : '(빈 값)') + '</p>' +
+    '<div class="ls-acts">' +
+      '<button class="mini-btn" type="button" data-act="ls-export">JSON 내보내기</button>' +
+      '<button class="mini-btn" type="button" data-act="ls-import">가져오기</button>' +
+      '<button class="mini-btn danger" type="button" data-act="ls-clear">초기화</button>' +
+    '</div>' +
+    (conf ? '<div class="rs-confirm"><span class="msg"><b>' + esc(item.key) + '</b> 값을 지울까요? 되돌릴 수 없어요.</span>' +
+      '<button class="mini-btn" type="button" data-act="ls-clear-cancel">취소</button>' +
+      '<button class="mini-btn danger" type="button" data-act="ls-clear-ok">지우기</button></div>' : '') +
+  '</div>';
+}
+function lsModalHTML(){
+  const e = lsEntries();
+  const view = e.viewer.length
+    ? e.viewer.map(lsRowHTML).join('')
+    : '<div class="ls-empty">뷰어 설정 키(jhv.*)가 아직 없어요.</div>';
+  const docs = e.docs.length
+    ? e.docs.map(lsRowHTML).join('')
+    : '<div class="ls-empty">문서가 저장한 값이 아직 없어요. 체크리스트 같은 문서에서 체크·메모하면 여기에 표시돼요.</div>';
+  return '<p class="modal-note" style="margin:0 0 4px">이 뷰어와 연 문서는 모두 같은 사이트(출처)의 <b>localStorage</b>를 씁니다. 키 이름만 다르면 서로 겹치지 않아요.<br>키마다 JSON으로 내보내거나 백업 파일을 가져와 덮어쓰고, 필요 없으면 초기화할 수 있어요.</p>' +
+    '<div class="ls-sec"><h3 class="ls-sec-title">문서 저장값 (' + e.docs.length + ')</h3><div class="ls-list">' + docs + '</div></div>' +
+    '<div class="ls-sec"><h3 class="ls-sec-title">뷰어 내부 설정 · jhv.* (' + e.viewer.length + ')</h3><div class="ls-list">' + view + '</div></div>' +
+    '<p class="modal-note">※ 전체 서재 + 저장값을 한 파일로 백업하려면 서재 카드의 「서재 백업」을 쓰세요.</p>';
+}
+function openLsModal(){ state.lsConfirmKey = null; openModal('localStorage', '저장값 관리 (localStorage)', lsModalHTML()); }
+function refreshLsModal(){
+  if (modalType !== 'localStorage') return;
+  const top = el.modalCard.scrollTop;
+  el.modalBody.innerHTML = lsModalHTML();
+  el.modalCard.scrollTop = top;
+}
+function sanitizeFilenamePart(s){ return String(s || 'key').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 60); }
+function exportLsKey(key){
+  const v = localStorage.getItem(key);
+  if (v == null){ showToast('키를 찾을 수 없어요'); return; }
+  const blob = new Blob([v], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = sanitizeFilenamePart(key) + '.json';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+  showToast('저장값을 내보냈어요 · ' + key);
+}
+async function handleLsImportFile(file){
+  const key = state.lsImportKey;
+  state.lsImportKey = null;
+  if (!file || !key) return;
+  let text;
+  try { text = await file.text(); } catch (e){ showToast('파일을 읽지 못했어요'); return; }
+  text = String(text || '').trim();
+  if (!text){ showToast('빈 파일이라 가져올 수 없어요'); return; }
+  try { JSON.parse(text); } catch (e){ showToast('JSON 형식이 아니에요 · 확인 후 다시 선택해 주세요'); return; }
+  try { localStorage.setItem(key, text); } catch (e){ showToast('저장 공간이 부족해 가져오지 못했어요'); return; }
+  if (key === LS_PREFS){ loadPrefs(); }
+  applyTheme(state.theme);
+  refreshLsModal();
+  renderAll();
+  showToast('저장값을 덮어썼어요 · ' + key);
+}
+function clearLsKey(key){
+  try { localStorage.removeItem(key); } catch (e) {}
+  if (key === LS_PREFS){ state.theme = 'system'; state.pillCollapse = true; }
+  state.lsConfirmKey = null;
+  if (key === LS_PREFS){ loadPrefs(); }
+  applyTheme(state.theme);
+  refreshLsModal();
+  renderAll();
+  showToast('저장값을 초기화했어요 · ' + key);
+}
+
+/* ════════════════════════ Settings (theme + pill auto collapse) ════════════════════════ */
+function settingsModalHTML(){
+  const labels = THEME_LABELS;
+  const seg = THEME_VALUES.map(function(t){
+    const ic = t === 'light' ? ICONS.sun : (t === 'dark' ? ICONS.moon : ICONS.themeAuto);
+    return '<button class="seg-btn" type="button" data-act="set-theme" data-theme-val="' + t + '" aria-pressed="' + (state.theme === t ? 'true' : 'false') + '">' + ic + labels[t] + '</button>';
+  }).join('');
+  return '<div class="set-block"><h3>테마</h3><p class="modal-note">기기 설정(시스템)과 상관없이 라이트·다크를 바로 바꿀 수 있어요. 앱바 오른쪽 버튼으로도 순환할 수 있어요.</p>' +
+    '<div class="seg" role="group" aria-label="테마 선택">' + seg + '</div></div>' +
+    '<div class="set-block"><h3>뷰어 플로팅 버튼</h3><p class="modal-note">문서를 보는 동안 3초간 조작이 없으면 반투명하고 작게 접혀 내용을 덜 가려요. 탭하거나 끌면 바로 펼쳐져요.</p>' +
+    '<button class="toggle-row" type="button" data-act="toggle-pill-collapse" aria-pressed="' + (state.pillCollapse ? 'true' : 'false') + '"><span>3초 자동 접힘</span><b>' + (state.pillCollapse ? 'ON' : 'OFF') + '</b></button></div>' +
+    '<p class="modal-note">내 HTML 뷰어 v1.1 · 모든 데이터는 이 기기에만 저장됩니다.</p>';
+}
+function openSettingsModal(){ openModal('settings', '설정', settingsModalHTML()); }
 
 /* ════════════════════════ Storage quota text ════════════════════════ */
 async function updateQuota(){
@@ -1455,7 +2217,10 @@ async function openFile(id){
   el.viewer.hidden = false;
   document.body.classList.add('viewer-open');
   el.frame.src = url;
+  resetPillCollapse();
   positionFloatBarForOpen();
+  pillAnchor = pillEdgeAnchor();
+  schedulePillIdle();
   rec.lastOpenedAt = Date.now();
   try { await idbPut('files', rec); } catch (e) {}
   renderAll();
@@ -1466,6 +2231,7 @@ function closeViewer(){
   document.body.classList.remove('viewer-open');
   el.frame.src = 'about:blank';
   cleanupViewerUrl();
+  resetPillCollapse();
   currentViewerId = null;
 }
 function reloadViewer(){
@@ -1476,13 +2242,67 @@ function reloadViewer(){
   const url = URL.createObjectURL(blobFor(rec));
   currentBlobUrl = url;
   el.frame.src = url;
+  wakePill();
   if (old) setTimeout(function(){ try { URL.revokeObjectURL(old); } catch (e) {} }, 900);
 }
 
-/* floating pill position */
+/* floating pill position + v1.1 auto-collapse */
 let pillState = {x: 0, y: 0};
 let dragInfo = null;
 let suppressPillClick = false;
+let pillCollapsed = false;
+let pillIdleTimer = null;
+let pillAnchor = 'right';
+
+function clearPillIdle(){ if (pillIdleTimer){ clearTimeout(pillIdleTimer); pillIdleTimer = null; } }
+function schedulePillIdle(){
+  clearPillIdle();
+  if (el.viewer.hidden || !state.pillCollapse) return;
+  pillIdleTimer = setTimeout(function(){ collapsePill(); }, PILL_IDLE_MS);
+}
+function pillEdgeAnchor(){
+  const b = pillBounds();
+  const x = pillState.x, y = pillState.y;
+  if (Math.abs(x - b.minX) < 1.5) return 'left';
+  if (Math.abs(x - b.maxX) < 1.5) return 'right';
+  if (Math.abs(y - b.minY) < 1.5) return 'top';
+  if (Math.abs(y - b.maxY) < 1.5) return 'bottom';
+  return x < (b.minX + b.maxX) / 2 ? 'left' : 'right';
+}
+function anchorPill(){
+  const b = pillBounds();
+  let x = pillState.x, y = pillState.y;
+  if (pillAnchor === 'left') x = b.minX;
+  else if (pillAnchor === 'right') x = b.maxX;
+  else if (pillAnchor === 'top') y = b.minY;
+  else if (pillAnchor === 'bottom') y = b.maxY;
+  setPillPos(x, y);
+}
+function collapsePill(){
+  clearPillIdle();
+  if (el.viewer.hidden || pillCollapsed || !state.pillCollapse) return;
+  pillAnchor = pillEdgeAnchor();
+  pillCollapsed = true;
+  el.floatBar.classList.add('collapsed');
+  anchorPill();
+}
+function expandPill(){
+  if (!pillCollapsed) return false;
+  pillCollapsed = false;
+  el.floatBar.classList.remove('collapsed');
+  anchorPill();
+  return true;
+}
+function wakePill(){
+  clearPillIdle();
+  expandPill();
+  schedulePillIdle();
+}
+function resetPillCollapse(){
+  clearPillIdle();
+  pillCollapsed = false;
+  el.floatBar.classList.remove('collapsed');
+}
 
 function readInsets(){
   const cs = getComputedStyle(el.safeProbe);
@@ -1567,14 +2387,18 @@ function activatePillButton(btn){
   armClickShield();
   if (btn.id === 'pillBack') closeViewer();
   else if (btn.id === 'pillReload') reloadViewer();
+  else if (btn.id === 'pillInfo'){ if (currentViewerId != null) openEditModal(currentViewerId, true); }
 }
 function onPillDown(e){
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (e.isPrimary === false) return;
+  const wasCollapsed = pillCollapsed;
+  // 펼쳐지면서 손가락 아래에 버튼이 들어와도, 그 탭의 click이 버튼 동작으로 이어지지 않게 막는다
+  if (wasCollapsed){ wakePill(); armClickShield(); } else clearPillIdle();
   const curX = parseFloat(el.floatBar.style.left) || pillState.x || 0;
   const curY = parseFloat(el.floatBar.style.top) || pillState.y || 0;
-  const btn = e.target && e.target.closest ? e.target.closest('button') : null;
-  dragInfo = {pid: e.pointerId, startX: e.clientX, startY: e.clientY, origX: curX, origY: curY, moved: false, btn: btn};
+  const btn = (wasCollapsed || !e.target || !e.target.closest) ? null : e.target.closest('button');
+  dragInfo = {pid: e.pointerId, startX: e.clientX, startY: e.clientY, origX: curX, origY: curY, moved: false, btn: btn, wasCollapsed: wasCollapsed};
   // Capture from the start so fast drags never lose the pointer; taps are
   // dispatched from pointerup (capture routes the native click to the bar).
   try { el.floatBar.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1588,6 +2412,7 @@ function onPillMove(e){
   }
   if (dragInfo.moved){
     e.preventDefault();
+    clearPillIdle();
     setPillPos(dragInfo.origX + dx, dragInfo.origY + dy);
   }
 }
@@ -1601,12 +2426,17 @@ function onPillUp(e){
     const s = snapToEdge(pillState.x, pillState.y);
     setPillPos(s.x, s.y);
     savePillPos();
+    pillAnchor = pillEdgeAnchor();
     suppressPillClick = true;
     setTimeout(function(){ suppressPillClick = false; }, 90);
+    schedulePillIdle();
   } else if (e && e.type === 'pointerup' && info.btn){
     suppressPillClick = true;
     setTimeout(function(){ suppressPillClick = false; }, 120);
     activatePillButton(info.btn);
+    schedulePillIdle();
+  } else {
+    schedulePillIdle();
   }
 }
 
@@ -1714,6 +2544,7 @@ function bindEvents(){
       const act = actEl.dataset.act;
       if (act === 'open') openFile(id);
       else if (act === 'star') toggleFavorite(id);
+      else if (act === 'pin') togglePin(id);
       else if (act === 'edit') openEditModal(id);
       else if (act === 'download') downloadFile(id);
       else if (act === 'delete'){ state.confirmDeleteId = id; renderLibrary(); }
@@ -1751,8 +2582,11 @@ function bindEvents(){
     }
   });
 
-  /* storage card (delete-all) */
+  /* storage card (backup / restore / localStorage manager / delete-all) */
   el.storageCard.addEventListener('click', function(e){
+    if (e.target.closest('#backupBtn')){ exportBackup(); return; }
+    if (e.target.closest('#restoreBtn')){ el.restoreInput.click(); return; }
+    if (e.target.closest('#lsMgrBtn')){ openLsModal(); return; }
     if (e.target.closest('#deleteAllBtn')){
       if (!state.files.length) return;
       state.deleteAllStep = 1;
@@ -1766,6 +2600,22 @@ function bindEvents(){
     else if (act === 'da-continue'){ state.deleteAllStep = 2; renderDeleteAllBox(); }
     else if (act === 'da-confirm'){ deleteAllFiles(); }
   });
+
+  /* backup restore + per-key localStorage import files */
+  el.restoreInput.addEventListener('change', function(){
+    const f = el.restoreInput.files && el.restoreInput.files[0];
+    el.restoreInput.value = '';
+    if (f) handleRestoreFile(f);
+  });
+  el.lsImportInput.addEventListener('change', function(){
+    const f = el.lsImportInput.files && el.lsImportInput.files[0];
+    el.lsImportInput.value = '';
+    if (f) handleLsImportFile(f);
+  });
+
+  /* appbar: theme cycle + settings */
+  el.themeBtn.addEventListener('click', cycleTheme);
+  el.settingsBtn.addEventListener('click', openSettingsModal);
 
   /* bulk bar */
   el.bulkBar.addEventListener('click', function(e){
@@ -1802,11 +2652,34 @@ function bindEvents(){
     const act = btn.dataset.act;
     if (act === 'dup-replace'){
       const r = el.modalBody.querySelector('input[name="dupTarget"]:checked');
-      resolveDuplicate('replace', r ? r.value : null);
+      const memoEl = document.getElementById('dupMemo');
+      resolveDuplicate('replace', r ? r.value : null, memoEl ? memoEl.value : '');
       return;
     }
     if (act === 'dup-copy'){ resolveDuplicate('copy'); return; }
     if (act === 'dup-skip'){ resolveDuplicate('skip'); return; }
+    if (act === 'ver-rollback'){ const row = btn.closest('.ver-row'); if (row) rollbackVersion(row.dataset.vid); return; }
+    if (act === 'ver-delete'){ const row = btn.closest('.ver-row'); state.verConfirmId = row ? row.dataset.vid : null; refreshEditVersions(editFileId); return; }
+    if (act === 'ver-delete-cancel'){ state.verConfirmId = null; refreshEditVersions(editFileId); return; }
+    if (act === 'ver-delete-ok'){ const row = btn.closest('.ver-row'); if (row) deleteVersion(row.dataset.vid); return; }
+    if (act === 'open-ls'){ state.lsConfirmKey = null; openLsModal(); return; }
+    if (act === 'restore-merge'){ applyRestore('merge'); return; }
+    if (act === 'restore-overwrite'){ state.restoreOverwriteStep = 1; showRestoreOverwriteConfirm(); return; }
+    if (act === 'restore-overwrite-cancel'){ state.restoreOverwriteStep = 0; const rb = document.getElementById('restoreConfirm'); if (rb){ rb.hidden = true; rb.innerHTML = ''; } return; }
+    if (act === 'restore-overwrite-ok'){ applyRestore('overwrite'); return; }
+    if (act === 'set-theme'){ setTheme(btn.dataset.themeVal || 'system'); return; }
+    if (act === 'toggle-pill-collapse'){
+      state.pillCollapse = !state.pillCollapse;
+      savePrefs();
+      if (modalType === 'settings') el.modalBody.innerHTML = settingsModalHTML();
+      showToast(state.pillCollapse ? '3초 자동 접힘 켬' : '3초 자동 접힘 끔');
+      return;
+    }
+    if (act === 'ls-export'){ const row = btn.closest('.ls-row'); if (row) exportLsKey(row.dataset.lskey); return; }
+    if (act === 'ls-import'){ const row = btn.closest('.ls-row'); state.lsImportKey = row ? row.dataset.lskey : null; el.lsImportInput.click(); return; }
+    if (act === 'ls-clear'){ const row = btn.closest('.ls-row'); state.lsConfirmKey = row ? row.dataset.lskey : null; refreshLsModal(); return; }
+    if (act === 'ls-clear-cancel'){ state.lsConfirmKey = null; refreshLsModal(); return; }
+    if (act === 'ls-clear-ok'){ const row = btn.closest('.ls-row'); if (row) clearLsKey(row.dataset.lskey); return; }
     if (btn.id === 'newFolderAdd'){ addFolderFromInput(); return; }
     if (btn.classList.contains('move-target')){ bulkMoveTo(btn.dataset.target || null); return; }
     const fact = btn.dataset.fact;
@@ -1850,6 +2723,10 @@ function bindEvents(){
     if (suppressPillClick) return;
     reloadViewer();
   });
+  el.pillInfo.addEventListener('click', function(e){
+    if (suppressPillClick) return;
+    if (currentViewerId != null) openEditModal(currentViewerId, true);
+  });
   window.addEventListener('resize', function(){
     if (!el.viewer.hidden){
       const p = clampPos(pillState.x, pillState.y);
@@ -1865,7 +2742,13 @@ function cacheEls(){
     statSize: $('#statSize'),
     quotaText: $('#quotaText'),
     sizeBar: $('#sizeBar'),
+    miniStats: $('#miniStats'),
     storageCard: $('#storageCard'),
+    backupBtn: $('#backupBtn'),
+    restoreBtn: $('#restoreBtn'),
+    lsMgrBtn: $('#lsMgrBtn'),
+    themeBtn: $('#themeBtn'),
+    settingsBtn: $('#settingsBtn'),
     deleteAllBtn: $('#deleteAllBtn'),
     deleteAllBox: $('#deleteAllBox'),
     searchWrap: $('#searchWrap'),
@@ -1891,7 +2774,10 @@ function cacheEls(){
     floatBar: $('#floatBar'),
     pillBack: $('#pillBack'),
     pillReload: $('#pillReload'),
+    pillInfo: $('#pillInfo'),
     fileInput: $('#fileInput'),
+    restoreInput: $('#restoreInput'),
+    lsImportInput: $('#lsImportInput'),
     safeProbe: $('#safeProbe')
   };
 }
@@ -1899,6 +2785,7 @@ function cacheEls(){
 async function loadState(){
   state.files = await idbGetAll('files');
   state.folders = (await idbGetAll('folders')).sort(function(a, b){ return (a.order || 0) - (b.order || 0); });
+  state.versions = await idbGetAll('versions');
   const seeded = await idbGet('meta', 'seeded');
   if (!seeded){
     if (!state.folders.length){
@@ -1911,15 +2798,13 @@ async function loadState(){
     }
     await idbPut('meta', {k: 'seeded', v: 1});
   }
-  state.files.forEach(function(f){
-    if (typeof f.favorite !== 'boolean') f.favorite = !!f.favorite;
-    if (f.version == null) f.version = '';
-    if (f.memo == null) f.memo = '';
-    if (f.folderId === undefined) f.folderId = null;
-    if (!f.addedAt) f.addedAt = Date.now();
-    if (!f.modifiedAt) f.modifiedAt = f.addedAt;
-    if (f.lastOpenedAt === undefined) f.lastOpenedAt = null;
-  });
+  /* v1.0 → v1.1 무손실 마이그레이션: v1.0 문서에 없던 필드만 기본값으로 채워 저장한다 */
+  for (let i = 0; i < state.files.length; i++){
+    const f = state.files[i];
+    if (normalizeFile(f)){
+      try { await idbPut('files', f); } catch (e) {}
+    }
+  }
   loadPrefs();
 }
 
@@ -1942,9 +2827,16 @@ async function init(){
     el.emptyState.innerHTML = '<div class="art">' + ICONS.file + '</div><h3>저장소를 열 수 없어요</h3><p>브라우저 설정에서 이 사이트의 데이터 저장이 허용돼 있는지 확인해 주세요.</p>';
     return;
   }
+  applyTheme(state.theme);
   renderAll();
   updateQuota();
   registerSW();
+  try {
+    themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+    const onScheme = function(){ if (state.theme === 'system') applyTheme('system'); };
+    if (themeMedia.addEventListener) themeMedia.addEventListener('change', onScheme);
+    else if (themeMedia.addListener) themeMedia.addListener(onScheme);
+  } catch (e) {}
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

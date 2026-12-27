@@ -1,12 +1,16 @@
-/* 내 HTML 뷰어 — offline shell service worker (zero external requests) */
-const VERSION = 'jhv-shell-v1';
+/* 내 HTML 뷰어 v1.1 — offline shell service worker (zero external requests) */
+const VERSION = 'jhv-shell-v1.1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'].map(
   (p) => new URL(p, self.registration.scope).href
 );
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches
+      .open(VERSION)
+      // cache: 'reload' — a new version must not pick a stale HTTP-cached shell
+      .then((cache) => cache.addAll(SHELL.map((u) => new Request(u, {cache: 'reload'}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -36,7 +40,7 @@ self.addEventListener('fetch', (event) => {
   // App shell navigation: network-first (fresh when online), cached shell when offline.
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, {cache: 'no-store'})
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -45,10 +49,10 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(SHELL[1], { ignoreSearch: true }).then(
+          caches.match(SHELL[1], {ignoreSearch: true}).then(
             (hit) =>
               hit ||
-              caches.match(SHELL[0], { ignoreSearch: true }).then((root) => root || Response.error())
+              caches.match(SHELL[0], {ignoreSearch: true}).then((root) => root || Response.error())
           )
         )
     );
@@ -57,7 +61,7 @@ self.addEventListener('fetch', (event) => {
 
   // Static shell assets: cache-first, fill cache from network on miss.
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
+    caches.match(req, {ignoreSearch: true}).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
         if (res && res.ok && url.origin === self.location.origin) {
